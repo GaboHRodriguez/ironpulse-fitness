@@ -1151,7 +1151,7 @@ class ExerciseCatalogSeed {
       muscleGroup: 'Cardio / Funcional',
       secondaryMuscles: 'Espalda, Cuádriceps, Glúteos, Isquiotibiales, Core, Bíceps',
       equipment: 'Cardio / Ergómetro',
-      movementPattern: 'row',
+      movementPattern: 'rowing_machine',
       difficulty: 'Principiante',
       instructions:
           '1. Ajusta las correas de los pies y toma el maneral con agarre prono relajado.\n'
@@ -1166,7 +1166,7 @@ class ExerciseCatalogSeed {
       muscleGroup: 'Cardio / Funcional',
       secondaryMuscles: 'Dorsales, Tríceps, Abdomen, Core, Hombros, Glúteos',
       equipment: 'Cardio / Ergómetro',
-      movementPattern: 'lat_pulldown',
+      movementPattern: 'skierg',
       difficulty: 'Principiante',
       instructions:
           '1. Párate frente al SkiErg con pies al ancho de hombros y sujeta las empuñaduras arriba.\n'
@@ -1209,14 +1209,14 @@ class ExerciseCatalogSeed {
       muscleGroup: 'Cardio / Funcional',
       secondaryMuscles: 'Abdomen, Core, Flexores de Cadera, Hombros, Cuádriceps',
       equipment: 'Peso Corporal',
-      movementPattern: 'plank',
+      movementPattern: 'mountain_climbers',
       difficulty: 'Principiante',
       instructions:
-          '1. Adopta posición de plancha alta con las manos directamente debajo de los hombros.\n'
-          '2. Lleva alternadamente una rodilla y luego la otra hacia el pecho a ritmo dinámico.\n'
-          '3. Mantén la cadera estable y baja sin rebotar hacia el techo.',
+          '1. Apoya firmemente las manos sobre un cajón (o el suelo) con los hombros alineados sobre las muñecas y el cuerpo en plancha sólida.\n'
+          '2. Lleva alternadamente una rodilla hacia el cajón/pecho y estira completamente la pierna hacia atrás a ritmo dinámico.\n'
+          '3. Mantén la cadera estable y el abdomen contraído sin rebotar hacia el techo.',
       commonMistakes:
-          'Levantar los glúteos formando una carpa o adelantar demasiado los hombros sobre las muñecas.',
+          'Levantar los glúteos formando una carpa o no estirar por completo la pierna trasera.',
       externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Mountain-climber.gif',
     ),
     Exercise(
@@ -1224,12 +1224,12 @@ class ExerciseCatalogSeed {
       muscleGroup: 'Cardio / Funcional',
       secondaryMuscles: 'Cuádriceps, Glúteos, Pecho, Tríceps, Hombros, Core',
       equipment: 'Peso Corporal',
-      movementPattern: 'thruster',
+      movementPattern: 'burpee_broad_jump',
       difficulty: 'Avanzado',
       instructions:
           '1. Baja al suelo apoyando manos, extiende las piernas atrás y toca el pecho en el piso.\n'
-          '2. Empuja hacia arriba trayendo los pies cerca de las manos en posición estable de sentadilla.\n'
-          '3. Impúlsate con los brazos y salta hacia adelante con ambos pies aterrizando suavemente con rodillas flexionadas.',
+          '2. Empuja fuerte con los brazos (flexión) y trae los pies cerca de las manos en posición estable de sentadilla.\n'
+          '3. Impúlsate con brazos y piernas en un salto largo hacia el frente aterrizando suavemente con rodillas flexionadas.',
       commonMistakes:
           'Aterrizar con las rodillas rígidas o arquear la zona lumbar al levantarse del suelo.',
       externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Burpee.gif',
@@ -1239,14 +1239,14 @@ class ExerciseCatalogSeed {
       muscleGroup: 'Cardio / Funcional',
       secondaryMuscles: 'Cuádriceps, Glúteos, Hombros, Tríceps, Core',
       equipment: 'Funcional / Trineo / Saco',
-      movementPattern: 'thruster',
+      movementPattern: 'wall_ball',
       difficulty: 'Intermedio',
       instructions:
-          '1. Párate a un brazo de distancia de la pared sosteniendo el balón medicinal frente al pecho.\n'
-          '2. Baja en sentadilla profunda manteniendo el pecho alto y los codos debajo del balón.\n'
-          '3. Sube de forma explosiva y lanza el balón al objetivo en la pared; recíbelo amortiguando directo hacia la siguiente sentadilla.',
+          '1. Párate a un brazo de distancia de la pared sosteniendo la pelota medicinal frente al pecho.\n'
+          '2. Baja en sentadilla profunda manteniendo el pecho alto y los codos debajo de la pelota.\n'
+          '3. Sube de forma explosiva y lanza la pelota al objetivo en la pared; recíbela amortiguando directo hacia la siguiente sentadilla.',
       commonMistakes:
-          'Separarse demasiado de la pared o atrapar el balón con la espalda encorvada.',
+          'Separarse demasiado de la pared o atrapar la pelota con la espalda encorvada.',
       externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2022/10/Wall-Ball.gif',
     ),
     Exercise(
@@ -1254,12 +1254,12 @@ class ExerciseCatalogSeed {
       muscleGroup: 'Cardio / Funcional',
       secondaryMuscles: 'Hombros, Glúteos, Isquiotibiales, Espalda, Pecho, Core',
       equipment: 'Mancuernas',
-      movementPattern: 'thruster',
+      movementPattern: 'devil_press',
       difficulty: 'Avanzado',
       instructions:
-          '1. Con dos mancuernas en el suelo, haz un burpee completo llevando el pecho entre ellas.\n'
-          '2. Salta llevando los pies por fuera de las mancuernas con la espalda recta.\n'
-          '3. Balancea las mancuernas entre las piernas con un golpe de cadera explosivo y llévalas directo por encima de la cabeza en un solo movimiento.',
+          '1. Coloca las dos mancuernas en el piso y haz un burpee completo bajando el pecho entre ellas.\n'
+          '2. Empuja y salta llevando los pies por fuera de las mancuernas con la espalda recta.\n'
+          '3. Desde el piso, impulsa las mancuernas con un golpe de cadera explosivo hasta bloquearlas arriba de la cabeza y luego regrésalas controladas hasta el piso.',
       commonMistakes:
           'Redondear la espalda baja al despegar las mancuernas del suelo.',
       externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2022/10/Dumbbell-Burpee.gif',
@@ -1269,7 +1269,7 @@ class ExerciseCatalogSeed {
       muscleGroup: 'Cardio / Funcional',
       secondaryMuscles: 'Core, Dorsales, Pecho, Tríceps, Hombros, Oblicuos',
       equipment: 'Mancuernas',
-      movementPattern: 'plank',
+      movementPattern: 'renegade_row',
       difficulty: 'Intermedio',
       instructions:
           '1. Colócate en posición de plancha alta sujetando dos mancuernas hexagonales con los pies ligeramente más abiertos que las caderas para estabilizar.\n'
@@ -1284,7 +1284,7 @@ class ExerciseCatalogSeed {
       muscleGroup: 'Abdomen y Core',
       secondaryMuscles: 'Recto Abdominal, Oblicuos, Deltoides, Estabilizadores',
       equipment: 'Peso Corporal',
-      movementPattern: 'plank',
+      movementPattern: 'shoulder_taps',
       difficulty: 'Principiante',
       instructions:
           '1. Adopta posición de plancha alta con manos bajo hombros y pies al ancho de caderas.\n'
@@ -1299,10 +1299,10 @@ class ExerciseCatalogSeed {
       muscleGroup: 'Cardio / Funcional',
       secondaryMuscles: 'Cuádriceps, Glúteos, Pantorrillas, Core, Hombros',
       equipment: 'Funcional / Trineo / Saco',
-      movementPattern: 'lunge',
+      movementPattern: 'sled_push',
       difficulty: 'Intermedio',
       instructions:
-          '1. Apoya las manos en los postes del trineo con los brazos casi extendidos (o flexionados cerca del pecho) e inclina el torso a 45°.\n'
+          '1. Apoya las manos en los postes del trineo con los brazos firmes e inclina el torso a 45°.\n'
           '2. Mantén la espalda neutra, activa el core y empuja el suelo con pasos potentes y constantes extendiendo cadera y rodilla.\n'
           '3. Mantén la mirada hacia abajo y adelante sin encorvar la columna.',
       commonMistakes:
@@ -1314,11 +1314,11 @@ class ExerciseCatalogSeed {
       muscleGroup: 'Cardio / Funcional',
       secondaryMuscles: 'Cuádriceps, Espalda Alta, Dorsales, Antebrazos, Glúteos, Core',
       equipment: 'Funcional / Trineo / Saco',
-      movementPattern: 'row',
+      movementPattern: 'sled_pull',
       difficulty: 'Intermedio',
       instructions:
           '1. Toma las correas o cuerda del trineo de frente a él, baja la cadera en media sentadilla e inclina el torso levemente atrás.\n'
-          '2. Camina hacia atrás con pasos cortos y firmes manteniendo los brazos tensos (o tirando mano sobre mano).\n'
+          '2. Camina hacia atrás con pasos cortos y firmes manteniendo los brazos tensos.\n'
           '3. Siente la tracción constante en cuádriceps, espalda y agarre durante toda la distancia.',
       commonMistakes:
           'Pararse completamente recto perdiendo palanca o tirar dando sacudones con la zona lumbar.',

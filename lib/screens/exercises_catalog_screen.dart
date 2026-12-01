@@ -153,6 +153,16 @@ class _ExercisesCatalogScreenState extends State<ExercisesCatalogScreen> {
                       DropdownMenuItem(value: 'tricep_pushdown', child: Text('Extensión de Codo en Polea (Tríceps)')),
                       DropdownMenuItem(value: 'skullcrusher', child: Text('Press Francés / Rompecráneos')),
                       DropdownMenuItem(value: 'hip_thrust', child: Text('Empuje de Cadera (Hip Thrust)')),
+                      DropdownMenuItem(value: 'rowing_machine', child: Text('Máquina de Remo (Ergómetro)')),
+                      DropdownMenuItem(value: 'skierg', child: Text('SkiErg (Máquina de Esquí)')),
+                      DropdownMenuItem(value: 'mountain_climbers', child: Text('Escaladores en Cajón')),
+                      DropdownMenuItem(value: 'burpee_broad_jump', child: Text('Burpee Broad Jumps (Salto al Frente)')),
+                      DropdownMenuItem(value: 'wall_ball', child: Text('Wall Balls (Pelota a la Pared)')),
+                      DropdownMenuItem(value: 'devil_press', child: Text('Devil Press (Mancuernas al Piso)')),
+                      DropdownMenuItem(value: 'renegade_row', child: Text('Mercenarios / Renegade Row')),
+                      DropdownMenuItem(value: 'shoulder_taps', child: Text('Plancha con Toques al Hombro')),
+                      DropdownMenuItem(value: 'sled_push', child: Text('Empuje de Trineo Pesado')),
+                      DropdownMenuItem(value: 'sled_pull', child: Text('Tirón de Trineo hacia Atrás')),
                     ],
                     onChanged: (v) {
                       if (v != null) setDialogState(() => pattern = v);

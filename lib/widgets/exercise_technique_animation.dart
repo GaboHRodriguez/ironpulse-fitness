@@ -427,6 +427,7 @@ class _ExerciseTechniqueAnimationState extends State<ExerciseTechniqueAnimation>
             muscleGroup: widget.exercise.muscleGroup,
             isFemale: isFemale,
             t: phase,
+            raw: raw,
             isConcentric: isConcentric,
             showBadges: widget.showControls,
           ),
@@ -1584,6 +1585,7 @@ class _BiomechanicsPainter extends CustomPainter {
   final String muscleGroup;
   final bool isFemale;
   final double t; // 0.0 (estiramiento) -> 1.0 (contracción máxima)
+  final double raw; // 0.0 -> 1.0 ciclo continuo para movimientos multi-fase
   final bool isConcentric;
   final bool showBadges;
 
@@ -1594,6 +1596,7 @@ class _BiomechanicsPainter extends CustomPainter {
     required this.muscleGroup,
     required this.isFemale,
     required this.t,
+    required this.raw,
     required this.isConcentric,
     this.showBadges = true,
   });
@@ -1685,7 +1688,27 @@ class _BiomechanicsPainter extends CustomPainter {
     }
 
     // Seleccionar animación específica del ejercicio y máquina
-    if (_isMachine && nameLower.contains('prensa')) {
+    if (pattern == 'rowing_machine') {
+      _drawRowingMachine3D(canvas, cx, floorY);
+    } else if (pattern == 'skierg') {
+      _drawSkiErg3D(canvas, cx, floorY);
+    } else if (pattern == 'mountain_climbers') {
+      _drawMountainClimbersBox3D(canvas, cx, floorY);
+    } else if (pattern == 'burpee_broad_jump') {
+      _drawBurpeeBroadJump3D(canvas, cx, floorY);
+    } else if (pattern == 'wall_ball') {
+      _drawWallBall3D(canvas, cx, floorY);
+    } else if (pattern == 'devil_press') {
+      _drawDevilPress3D(canvas, cx, floorY);
+    } else if (pattern == 'renegade_row') {
+      _drawRenegadeRow3D(canvas, cx, floorY);
+    } else if (pattern == 'shoulder_taps') {
+      _drawShoulderTaps3D(canvas, cx, floorY);
+    } else if (pattern == 'sled_push') {
+      _drawSledPush3D(canvas, cx, floorY);
+    } else if (pattern == 'sled_pull') {
+      _drawSledPull3D(canvas, cx, floorY);
+    } else if (_isMachine && nameLower.contains('prensa')) {
       _draw45DegreeLegPressMachine(canvas, cx, floorY);
     } else if (_isMachine && nameLower.contains('hack')) {
       _drawHackSquatMachine(canvas, cx, floorY);
@@ -3706,6 +3729,1045 @@ class _BiomechanicsPainter extends CustomPainter {
     _drawSpecificHandEquipment(canvas, barPos);
   }
 
+  // ===========================================================================
+  // 16-25: NUEVAS ANIMACIONES 3D DE MÁQUINAS CARDIO Y CIRCUITOS FUNCIONALES
+  // ===========================================================================
+
+  /// Helper: Pelota Medicinal 3D (Wall Ball) con textura y franja neón
+  void _drawMedicineBall3D(Canvas canvas, Offset center, {double radius = 13.5}) {
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-0.35, -0.35),
+          colors: [
+            Color(0xFF475569),
+            Color(0xFF1E293B),
+            Color(0xFF090D16),
+          ],
+        ).createShader(rect),
+    );
+    // Costuras y franja deportiva de balón medicinal
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius * 0.78),
+      -0.6,
+      1.2,
+      false,
+      Paint()
+        ..color = const Color(0xFFCCFF00)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius * 0.78),
+      math.pi - 0.6,
+      1.2,
+      false,
+      Paint()
+        ..color = const Color(0xFF00E5FF)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..color = const Color(0xFFCCFF00).withOpacity(0.8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4,
+    );
+  }
+
+  /// Helper: Trineo Pesado 3D (Prowler Sled con patines, postes y discos cargados)
+  void _drawHeavySled3D(
+    Canvas canvas,
+    double sledX,
+    double floorY, {
+    bool polesOnLeft = true,
+  }) {
+    final steelPaint = Paint()
+      ..color = const Color(0xFF64748B)
+      ..strokeWidth = 4.5
+      ..strokeCap = StrokeCap.round;
+
+    // Patines inferiores sobre el césped/suelo
+    canvas.drawLine(
+      Offset(sledX - 28, floorY - 2),
+      Offset(sledX + 28, floorY - 2),
+      Paint()
+        ..color = const Color(0xFF334155)
+        ..strokeWidth = 5.5
+        ..strokeCap = StrokeCap.round,
+    );
+    // Puntas curvas de los patines
+    canvas.drawLine(
+      Offset(sledX - 28, floorY - 2),
+      Offset(sledX - 33, floorY - 8),
+      steelPaint,
+    );
+    canvas.drawLine(
+      Offset(sledX + 28, floorY - 2),
+      Offset(sledX + 33, floorY - 8),
+      steelPaint,
+    );
+
+    // Chasis / plataforma central
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(sledX - 22, floorY - 12, 44, 9),
+        const Radius.circular(3),
+      ),
+      Paint()..color = const Color(0xFF1E293B),
+    );
+
+    // Torre central con pila de discos olímpicos cargados
+    canvas.drawLine(
+      Offset(sledX, floorY - 12),
+      Offset(sledX, floorY - 46),
+      Paint()
+        ..color = const Color(0xFFCBD5E1)
+        ..strokeWidth = 3.5,
+    );
+    for (int i = 0; i < 3; i++) {
+      final plateY = floorY - 18 - i * 7.5;
+      final plateRRect = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(sledX, plateY), width: 32, height: 6.2),
+        const Radius.circular(2),
+      );
+      canvas.drawRRect(
+        plateRRect,
+        Paint()..color = const Color(0xFF0F172A),
+      );
+      canvas.drawRRect(
+        plateRRect,
+        Paint()
+          ..color = i == 2 ? const Color(0xFFCCFF00) : const Color(0xFF00E5FF)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2,
+      );
+    }
+
+    // Postes verticales altos para empujar
+    final poleX = polesOnLeft ? sledX - 18 : sledX + 18;
+    canvas.drawLine(
+      Offset(poleX, floorY - 10),
+      Offset(poleX, floorY - 68),
+      Paint()
+        ..color = const Color(0xFF94A3B8)
+        ..strokeWidth = 5.0
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawLine(
+      Offset(poleX + (polesOnLeft ? 5 : -5), floorY - 10),
+      Offset(poleX + (polesOnLeft ? 5 : -5), floorY - 65),
+      Paint()
+        ..color = const Color(0xFF475569)
+        ..strokeWidth = 3.6
+        ..strokeCap = StrokeCap.round,
+    );
+    // Empuñadura superior destacada
+    canvas.drawCircle(
+      Offset(poleX, floorY - 68),
+      3.8,
+      Paint()..color = const Color(0xFFCCFF00),
+    );
+  }
+
+  /// 16. MÁQUINA DE REMO (Rowing Ergómetro tipo Concept2)
+  void _drawRowingMachine3D(Canvas canvas, double cx, double floorY) {
+    final metalFrame = Paint()
+      ..color = const Color(0xFF475569)
+      ..strokeWidth = 4.5
+      ..strokeCap = StrokeCap.round;
+
+    // Patas delantera y trasera + riel monorriel de aluminio
+    final railY = floorY - 22;
+    final frontX = cx - 72;
+    final backX = cx + 74;
+    canvas.drawLine(Offset(frontX + 8, railY), Offset(frontX - 2, floorY), metalFrame);
+    canvas.drawLine(Offset(backX - 6, railY), Offset(backX + 2, floorY), metalFrame);
+    canvas.drawLine(
+      Offset(frontX + 6, railY),
+      Offset(backX, railY),
+      Paint()
+        ..color = const Color(0xFFCBD5E1)
+        ..strokeWidth = 4.2
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Volante de inercia (Flywheel / Ventilador frontal con aspas giratorias)
+    final flywheelCenter = Offset(frontX, floorY - 38);
+    canvas.drawCircle(
+      flywheelCenter,
+      20,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: [Color(0xFF334155), Color(0xFF0F172A)],
+        ).createShader(Rect.fromCircle(center: flywheelCenter, radius: 20)),
+    );
+    canvas.drawCircle(
+      flywheelCenter,
+      20,
+      Paint()
+        ..color = const Color(0xFF00E5FF)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0,
+    );
+    // Aspas girando con la remada
+    final spin = raw * 8 * math.pi;
+    for (int i = 0; i < 6; i++) {
+      final a = spin + i * (math.pi / 3);
+      canvas.drawLine(
+        flywheelCenter,
+        Offset(flywheelCenter.dx + math.cos(a) * 16,
+            flywheelCenter.dy + math.sin(a) * 16),
+        Paint()
+          ..color = const Color(0xFF64748B)
+          ..strokeWidth = 1.6,
+      );
+    }
+    // Cuello y monitor de rendimiento PM5
+    canvas.drawLine(
+      Offset(frontX + 12, floorY - 46),
+      Offset(frontX + 22, floorY - 72),
+      metalFrame,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(
+            center: Offset(frontX + 24, floorY - 76), width: 14, height: 11),
+        const Radius.circular(2.5),
+      ),
+      Paint()..color = const Color(0xFF1E293B),
+    );
+    canvas.drawRect(
+      Rect.fromCenter(
+          center: Offset(frontX + 24, floorY - 76), width: 9, height: 6),
+      Paint()..color = const Color(0xFFCCFF00).withOpacity(0.75),
+    );
+
+    // Apoyapiés con correa
+    final footRest = Offset(frontX + 28, railY - 6);
+    canvas.drawLine(
+      Offset(footRest.dx - 4, railY),
+      Offset(footRest.dx + 4, railY - 16),
+      metalFrame,
+    );
+
+    // Ciclo de remada: t=0 (Catch: asiento adelante, piernas dobladas, torso adelante)
+    // t=1 (Finish: asiento atrás, piernas estiradas, torso levemente atrás, maneral al pecho)
+    final seatX = _lerp(cx - 12, cx + 38, t);
+    // Carro/asiento deslizante
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(seatX, railY - 5), width: 22, height: 7),
+        const Radius.circular(3),
+      ),
+      Paint()..color = const Color(0xFF1E293B),
+    );
+
+    final hip = Offset(seatX, railY - 11);
+    final ankle = Offset(footRest.dx + 2, footRest.dy - 2);
+    final knee = Offset(
+      _lerp(footRest.dx + 14, (hip.dx + ankle.dx) * 0.5, t),
+      _lerp(railY - 36, railY - 14, t),
+    );
+
+    // Inclinación del torso: hacia adelante (-0.42 rad) -> levemente atrás (+0.28 rad)
+    final lean = _lerp(-0.42, 0.28, t);
+    final shoulder = Offset(
+      hip.dx + math.sin(lean) * 46,
+      hip.dy - math.cos(lean) * 46,
+    );
+    final head = Offset(
+      shoulder.dx + math.sin(lean * 0.7) * 16,
+      shoulder.dy - math.cos(lean * 0.7) * 16,
+    );
+
+    // Brazos jalando el maneral hacia el esternón
+    final handlePull = ((t - 0.35) / 0.65).clamp(0.0, 1.0);
+    final hand = Offset(
+      _lerp(frontX + 24, shoulder.dx - 14, handlePull),
+      _lerp(flywheelCenter.dy - 2, shoulder.dy + 14, handlePull),
+    );
+    final elbow = Offset(
+      _lerp((shoulder.dx + hand.dx) * 0.5, shoulder.dx + 14, handlePull),
+      _lerp((shoulder.dy + hand.dy) * 0.5 + 4, shoulder.dy + 20, handlePull),
+    );
+
+    // Cadena / cable tenso desde el volante hasta el maneral
+    canvas.drawLine(
+      Offset(flywheelCenter.dx + 14, flywheelCenter.dy - 8),
+      hand,
+      Paint()
+        ..color = const Color(0xFF00E5FF)
+        ..strokeWidth = 2.0,
+    );
+
+    // Dibujar Maniquí 3D
+    _draw3DLimb(canvas, hip, knee, rStart: 8.0, rEnd: 5.4, isActive: true);
+    _draw3DLimb(canvas, knee, ankle, rStart: 5.2, rEnd: 3.6);
+    _draw3DFoot(canvas, ankle, facing: -1.0);
+    _draw3DTorso(canvas, hip, shoulder, isActive: true, facing: -1.0);
+    _draw3DHead(canvas, head, shoulder, facing: -1.0);
+    _draw3DLimb(canvas, shoulder, elbow, rStart: 5.0, rEnd: 4.0, isActive: true);
+    _draw3DLimb(canvas, elbow, hand, rStart: 3.8, rEnd: 3.0, isActive: true);
+
+    // Maneral de la máquina de remo
+    canvas.drawLine(
+      Offset(hand.dx, hand.dy - 7),
+      Offset(hand.dx, hand.dy + 7),
+      Paint()
+        ..color = const Color(0xFFCCFF00)
+        ..strokeWidth = 4.2
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  /// 17. SKIERG (Máquina de Esquí Nórdico Vertical con torre, volante y cables)
+  void _drawSkiErg3D(Canvas canvas, double cx, double floorY) {
+    final towerX = cx - 54;
+    final towerTopY = floorY - 148;
+
+    // Plataforma de suelo de madera/antideslizante del SkiErg
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(towerX - 10, floorY - 7, 118, 7),
+        const Radius.circular(3),
+      ),
+      Paint()..color = const Color(0xFF334155),
+    );
+
+    // Columna vertical del SkiErg + cabezal superior inclinado con poleas
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(towerX - 5, towerTopY, 12, floorY - towerTopY - 5),
+        const Radius.circular(4),
+      ),
+      Paint()..color = const Color(0xFF1E293B),
+    );
+    canvas.drawLine(
+      Offset(towerX + 1, towerTopY),
+      Offset(towerX + 1, floorY - 6),
+      Paint()
+        ..color = const Color(0xFF64748B)
+        ..strokeWidth = 2.0,
+    );
+
+    // Brazo superior con poleas dobles
+    final pulleyPos = Offset(towerX + 24, towerTopY + 8);
+    canvas.drawLine(
+      Offset(towerX + 4, towerTopY + 4),
+      pulleyPos,
+      Paint()
+        ..color = const Color(0xFF475569)
+        ..strokeWidth = 5.5
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(pulleyPos, 5.5, Paint()..color = const Color(0xFF00E5FF));
+
+    // Volante de aire en la zona baja de la columna
+    final flywheel = Offset(towerX + 12, floorY - 32);
+    canvas.drawCircle(flywheel, 17, Paint()..color = const Color(0xFF0F172A));
+    canvas.drawCircle(
+      flywheel,
+      17,
+      Paint()
+        ..color = const Color(0xFF00E5FF)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8,
+    );
+    final spin = raw * 8 * math.pi;
+    for (int i = 0; i < 6; i++) {
+      final a = spin + i * (math.pi / 3);
+      canvas.drawLine(
+        flywheel,
+        Offset(flywheel.dx + math.cos(a) * 13, flywheel.dy + math.sin(a) * 13),
+        Paint()
+          ..color = const Color(0xFF64748B)
+          ..strokeWidth = 1.5,
+      );
+    }
+
+    // Atleta parado sobre la plataforma mirando hacia la columna (izquierda)
+    // t=0: erguido, brazos extendidos arriba | t=1: jalón explosivo bajando cadera y manos junto a muslos
+    final ankle = Offset(cx + 22, floorY - 8);
+    final knee = Offset(cx + _lerp(18, 6, t), floorY - _lerp(44, 38, t));
+    final hip = Offset(cx + _lerp(24, 34, t), floorY - _lerp(84, 70, t));
+    final torsoAngle = _lerp(0.06, 0.72, t);
+    final shoulder = Offset(
+      hip.dx - math.sin(torsoAngle) * 48,
+      hip.dy - math.cos(torsoAngle) * 48,
+    );
+    final head = Offset(
+      shoulder.dx - math.sin(torsoAngle) * 15,
+      shoulder.dy - math.cos(torsoAngle) * 15,
+    );
+
+    // Trayectoria de manos desde alto arriba hasta detrás de la cadera
+    final hand = Offset(
+      _lerp(pulleyPos.dx + 16, hip.dx + 8, t),
+      _lerp(towerTopY + 18, hip.dy + 12, t),
+    );
+    final elbow = Offset(
+      _lerp(shoulder.dx - 16, shoulder.dx + 10, t),
+      _lerp(shoulder.dy - 22, shoulder.dy + 22, t),
+    );
+
+    // Cuerda tensa desde la polea superior hasta las empuñaduras
+    canvas.drawLine(
+      pulleyPos,
+      hand,
+      Paint()
+        ..color = const Color(0xFF00E5FF)
+        ..strokeWidth = 2.0,
+    );
+
+    // Maniquí 3D
+    _draw3DLimb(canvas, hip, knee, rStart: 8.0, rEnd: 5.4, isActive: true);
+    _draw3DLimb(canvas, knee, ankle, rStart: 5.2, rEnd: 3.6);
+    _draw3DFoot(canvas, ankle, facing: -1.0);
+    _draw3DTorso(canvas, hip, shoulder, isActive: true, facing: -1.0);
+    _draw3DHead(canvas, head, shoulder, facing: -1.0);
+    _draw3DLimb(canvas, shoulder, elbow, rStart: 5.0, rEnd: 4.0, isActive: true);
+    _draw3DLimb(canvas, elbow, hand, rStart: 3.8, rEnd: 3.0, isActive: true);
+
+    // Empuñaduras ergonómicas de esquí
+    canvas.drawCircle(hand, 4.5, Paint()..color = const Color(0xFFCCFF00));
+  }
+
+  /// 18. ESCALADORES EN CAJÓN (Manos apoyadas en el cajón, rodillas alternando al cajón y estirando)
+  void _drawMountainClimbersBox3D(Canvas canvas, double cx, double floorY) {
+    // Cajón pliométrico a la izquierda donde se apoyan las manos
+    final boxRect = Rect.fromLTWH(cx - 86, floorY - 46, 44, 46);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(boxRect, const Radius.circular(5)),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF475569), Color(0xFF1E293B)],
+        ).createShader(boxRect),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(boxRect, const Radius.circular(5)),
+      Paint()
+        ..color = const Color(0xFFCCFF00).withOpacity(0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6,
+    );
+    // Superficie superior antideslizante del cajón
+    canvas.drawLine(
+      Offset(boxRect.left + 3, boxRect.top + 2),
+      Offset(boxRect.right - 3, boxRect.top + 2),
+      Paint()
+        ..color = const Color(0xFF00E5FF)
+        ..strokeWidth = 3.0,
+    );
+
+    // Manos firmes sobre el cajón, plancha inclinada sólida
+    final hand = Offset(cx - 54, floorY - 48);
+    final shoulder = Offset(cx - 46, floorY - 82);
+    final head = Offset(cx - 60, floorY - 92);
+    final hip = Offset(cx + 2, floorY - 56);
+
+    // Movimiento alterno fluido de ambas piernas (2 ciclos por loop)
+    final p1 = 0.5 - 0.5 * math.cos(raw * 4 * math.pi);
+    final p2 = 1.0 - p1;
+
+    // Pierna trasera (alterna)
+    final kneeBack = _lerpOffset(
+      Offset(cx + 34, floorY - 28), // estirada atrás
+      Offset(cx - 26, floorY - 48), // rodilla hacia el cajón
+      p2,
+    );
+    final footBack = _lerpOffset(
+      Offset(cx + 66, floorY - 3),
+      Offset(cx - 12, floorY - 26),
+      p2,
+    );
+
+    // Pierna delantera (alterna)
+    final kneeFront = _lerpOffset(
+      Offset(cx + 34, floorY - 28), // estirada atrás
+      Offset(cx - 32, floorY - 50), // rodilla cerca del cajón
+      p1,
+    );
+    final footFront = _lerpOffset(
+      Offset(cx + 66, floorY - 3),
+      Offset(cx - 16, floorY - 28),
+      p1,
+    );
+
+    // Pierna trasera primero (profundidad)
+    _draw3DLimb(canvas, hip, kneeBack, rStart: 7.4, rEnd: 5.0, isActive: p2 > 0.5);
+    _draw3DLimb(canvas, kneeBack, footBack, rStart: 4.8, rEnd: 3.4);
+
+    // Torso, cabeza y brazos firmes sobre el cajón
+    _draw3DTorso(canvas, hip, shoulder, isActive: true, facing: -1.0);
+    _draw3DHead(canvas, head, shoulder, facing: -1.0);
+    _draw3DLimb(canvas, shoulder, hand, rStart: 5.0, rEnd: 3.4);
+
+    // Pierna delantera activa
+    _draw3DLimb(canvas, hip, kneeFront, rStart: 8.0, rEnd: 5.4, isActive: p1 > 0.5);
+    _draw3DLimb(canvas, kneeFront, footFront, rStart: 5.2, rEnd: 3.6);
+    _draw3DFoot(canvas, footFront, facing: -1.0, elevated: p1 > 0.35);
+  }
+
+  /// 19. BURPEE BROAD JUMPS (Baja al piso -> Empuje de brazos -> Salto largo hacia el frente)
+  void _drawBurpeeBroadJump3D(Canvas canvas, double cx, double floorY) {
+    // Línea de meta / distancia de salto en el suelo
+    canvas.drawLine(
+      Offset(cx - 75, floorY + 2),
+      Offset(cx + 75, floorY + 2),
+      Paint()
+        ..color = const Color(0xFF00E5FF).withOpacity(0.45)
+        ..strokeWidth = 2.0,
+    );
+
+    // 4 Fases claras a lo largo de raw (0.0 -> 1.0):
+    // 0.00 - 0.22: Baja al piso (fondo de flexión de brazos)
+    // 0.22 - 0.44: Empuja fuerte con los brazos (push-up) y recoge pies a sentadilla
+    // 0.44 - 0.80: Salto largo explosivo hacia el frente (parábola en el aire) y aterrizaje
+    // 0.80 - 1.00: Retorno suave para repetir el ciclo
+    late Offset head, shoulder, hip, knee, ankle, elbow, hand;
+    bool armsActive = false;
+    bool legsActive = false;
+
+    final startX = cx - 42;
+    final landX = cx + 44;
+
+    if (raw < 0.22) {
+      // Fase 1: Bajando al suelo al fondo del burpee
+      final p = (raw / 0.22).clamp(0.0, 1.0);
+      shoulder = _lerpOffset(Offset(startX + 12, floorY - 38), Offset(startX + 18, floorY - 14), p);
+      hip = _lerpOffset(Offset(startX - 24, floorY - 30), Offset(startX - 22, floorY - 11), p);
+      head = Offset(shoulder.dx + 14, shoulder.dy - 4);
+      knee = Offset(hip.dx - 24, floorY - 7);
+      ankle = Offset(hip.dx - 46, floorY - 3);
+      hand = Offset(startX + 18, floorY - 3);
+      elbow = Offset(shoulder.dx - 8, _lerp(floorY - 22, floorY - 18, p));
+      armsActive = true;
+    } else if (raw < 0.44) {
+      // Fase 2: Levantando con fuerza de brazos + recogiendo pies a sentadilla lista para saltar
+      final p = ((raw - 0.22) / 0.22).clamp(0.0, 1.0);
+      if (p < 0.5) {
+        final q = p / 0.5;
+        shoulder = _lerpOffset(Offset(startX + 18, floorY - 14), Offset(startX + 16, floorY - 44), q);
+        hip = _lerpOffset(Offset(startX - 22, floorY - 11), Offset(startX - 20, floorY - 34), q);
+        knee = _lerpOffset(Offset(startX - 46, floorY - 7), Offset(startX - 40, floorY - 20), q);
+        ankle = _lerpOffset(Offset(startX - 68, floorY - 3), Offset(startX - 58, floorY - 3), q);
+        hand = Offset(startX + 18, floorY - 3);
+        elbow = _lerpOffset(Offset(startX + 10, floorY - 18), Offset(startX + 17, floorY - 24), q);
+        armsActive = true;
+      } else {
+        final q = (p - 0.5) / 0.5;
+        ankle = _lerpOffset(Offset(startX - 58, floorY - 3), Offset(startX, floorY - 3), q);
+        knee = _lerpOffset(Offset(startX - 40, floorY - 20), Offset(startX + 14, floorY - 30), q);
+        hip = _lerpOffset(Offset(startX - 20, floorY - 34), Offset(startX - 18, floorY - 46), q);
+        shoulder = _lerpOffset(Offset(startX + 16, floorY - 44), Offset(startX + 4, floorY - 82), q);
+        hand = _lerpOffset(Offset(startX + 18, floorY - 3), Offset(startX - 22, floorY - 56), q);
+        elbow = _lerpOffset(Offset(startX + 17, floorY - 24), Offset(startX - 10, floorY - 66), q);
+        legsActive = true;
+      }
+      head = Offset(shoulder.dx + 10, shoulder.dy - 14);
+    } else if (raw < 0.80) {
+      // Fase 3: Salto Largo hacia el frente (Broad Jump parabólico)
+      final p = ((raw - 0.44) / 0.36).clamp(0.0, 1.0);
+      final jumpArcY = math.sin(p * math.pi) * 44.0;
+      final baseX = _lerp(startX, landX, p);
+
+      // Arco de trayectoria neón visible durante el salto
+      final arcPath = Path()
+        ..moveTo(startX, floorY - 10)
+        ..quadraticBezierTo((startX + landX) / 2, floorY - 82, landX, floorY - 10);
+      canvas.drawPath(
+        arcPath,
+        Paint()
+          ..color = const Color(0xFFCCFF00).withOpacity(0.45)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.0,
+      );
+
+      final airPose = math.sin(p * math.pi); // 1 en el pico del salto
+      ankle = Offset(baseX - 10 * airPose, floorY - 3 - jumpArcY);
+      knee = Offset(baseX + 14 * (1 - 0.3 * airPose), ankle.dy - 30);
+      hip = Offset(baseX - 14 * (1 - 0.4 * airPose), knee.dy - 26 - 10 * airPose);
+      shoulder = Offset(hip.dx + 14 + 6 * airPose, hip.dy - 42);
+      head = Offset(shoulder.dx + 8, shoulder.dy - 15);
+      elbow = Offset(shoulder.dx + 18 * airPose, shoulder.dy - 8 * airPose + 12 * (1 - airPose));
+      hand = Offset(elbow.dx + 20 * airPose, elbow.dy - 16 * airPose + 8 * (1 - airPose));
+      legsActive = true;
+    } else {
+      // Fase 4: Aterrizaje amortiguado y vuelta a posición inicial
+      final p = ((raw - 0.80) / 0.20).clamp(0.0, 1.0);
+      final baseX = _lerp(landX, startX, p);
+      ankle = Offset(baseX, floorY - 3);
+      knee = Offset(baseX + 16, floorY - 30);
+      hip = Offset(baseX - 16, floorY - 50);
+      shoulder = Offset(baseX + 6, floorY - 84);
+      head = Offset(shoulder.dx + 8, shoulder.dy - 14);
+      elbow = Offset(shoulder.dx + 6, shoulder.dy + 22);
+      hand = Offset(shoulder.dx + 12, floorY - 18);
+      legsActive = true;
+    }
+
+    _draw3DLimb(canvas, hip, knee, rStart: 8.0, rEnd: 5.4, isActive: legsActive);
+    _draw3DLimb(canvas, knee, ankle, rStart: 5.2, rEnd: 3.6, isActive: legsActive);
+    _draw3DFoot(canvas, ankle);
+    _draw3DTorso(canvas, hip, shoulder, isActive: armsActive || legsActive);
+    _draw3DHead(canvas, head, shoulder);
+    _draw3DLimb(canvas, shoulder, elbow, rStart: 5.0, rEnd: 4.0, isActive: armsActive);
+    _draw3DLimb(canvas, elbow, hand, rStart: 3.8, rEnd: 3.0, isActive: armsActive);
+  }
+
+  /// 20. WALL BALLS (Sentadilla + Lanzamiento de PELOTA MEDICINAL a la pared, sin mancuernas)
+  void _drawWallBall3D(Canvas canvas, double cx, double floorY) {
+    final wallX = cx + 66;
+    final targetY = floorY - 134;
+
+    // Pared del gimnasio a la derecha
+    canvas.drawRect(
+      Rect.fromLTWH(wallX, floorY - 155, 16, 155),
+      Paint()..color = const Color(0xFF1E293B),
+    );
+    canvas.drawLine(
+      Offset(wallX, floorY - 155),
+      Offset(wallX, floorY),
+      Paint()
+        ..color = const Color(0xFF64748B)
+        ..strokeWidth = 3.0,
+    );
+    // Objetivo / diana en la pared
+    canvas.drawLine(
+      Offset(wallX - 2, targetY - 12),
+      Offset(wallX - 2, targetY + 12),
+      Paint()
+        ..color = const Color(0xFFCCFF00)
+        ..strokeWidth = 4.0
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Ciclo:
+    // 0.00 - 0.35: Baja en sentadilla sosteniendo la pelota al pecho
+    // 0.35 - 0.55: Sube explosivo y lanza la pelota hacia la diana
+    // 0.55 - 0.80: Pelota vuela, golpea la pared (destello) y rebota de regreso
+    // 0.80 - 1.00: Recibe la pelota amortiguando hacia la sentadilla
+    double squatDepth;
+    double armRaise;
+    Offset ballPos;
+    bool hitWall = false;
+
+    final athleteX = cx - 18;
+
+    if (raw < 0.35) {
+      final p = raw / 0.35;
+      squatDepth = math.sin(p * math.pi * 0.5); // 0 -> 1 (abajo)
+      armRaise = 0.0;
+    } else if (raw < 0.58) {
+      final p = (raw - 0.35) / 0.23;
+      squatDepth = 1.0 - p; // 1 -> 0 (sube potente)
+      armRaise = p;
+    } else if (raw < 0.82) {
+      squatDepth = 0.05;
+      armRaise = 1.0 - ((raw - 0.58) / 0.24) * 0.3;
+    } else {
+      final p = (raw - 0.82) / 0.18;
+      squatDepth = p * 0.25;
+      armRaise = 0.7 * (1.0 - p);
+    }
+
+    final ankle = Offset(athleteX, floorY - 2);
+    final knee = Offset(athleteX + 20 * squatDepth, floorY - 40 + 11 * squatDepth);
+    final hip = Offset(athleteX - 24 * squatDepth, floorY - 82 + 32 * squatDepth);
+    final shoulder = Offset(athleteX - 4 * squatDepth, hip.dy - 48);
+    final head = Offset(shoulder.dx + 5, shoulder.dy - 16);
+
+    final elbow = _lerpOffset(
+      Offset(shoulder.dx + 14, shoulder.dy + 16),
+      Offset(shoulder.dx + 22, shoulder.dy - 14),
+      armRaise,
+    );
+    final hand = _lerpOffset(
+      Offset(shoulder.dx + 22, shoulder.dy + 4),
+      Offset(shoulder.dx + 34, shoulder.dy - 36),
+      armRaise,
+    );
+
+    if (raw < 0.52) {
+      // Pelota sostenida en las manos
+      ballPos = Offset(hand.dx + 6, hand.dy - 6);
+    } else if (raw < 0.68) {
+      // Vuelo de subida hacia la diana de la pared
+      final p = (raw - 0.52) / 0.16;
+      ballPos = _lerpOffset(
+        Offset(hand.dx + 6, hand.dy - 6),
+        Offset(wallX - 15, targetY),
+        p,
+      );
+      if (p > 0.82) hitWall = true;
+    } else if (raw < 0.84) {
+      // Rebote cayendo de regreso a las manos
+      final p = (raw - 0.68) / 0.16;
+      if (p < 0.2) hitWall = true;
+      ballPos = _lerpOffset(
+        Offset(wallX - 15, targetY),
+        Offset(hand.dx + 6, hand.dy - 6),
+        p,
+      );
+    } else {
+      ballPos = Offset(hand.dx + 6, hand.dy - 6);
+    }
+
+    if (hitWall) {
+      canvas.drawCircle(
+        Offset(wallX - 4, targetY),
+        18,
+        Paint()
+          ..color = const Color(0xFFCCFF00).withOpacity(0.45)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+      );
+    }
+
+    // Maniquí 3D
+    _draw3DLimb(canvas, hip, knee, rStart: 8.2, rEnd: 5.6, isActive: true);
+    _draw3DLimb(canvas, knee, ankle, rStart: 5.4, rEnd: 3.8);
+    _draw3DFoot(canvas, ankle);
+    _draw3DTorso(canvas, hip, shoulder);
+    _draw3DHead(canvas, head, shoulder);
+    _draw3DLimb(canvas, shoulder, elbow, rStart: 5.0, rEnd: 4.0, isActive: armRaise > 0.3);
+    _draw3DLimb(canvas, elbow, hand, rStart: 3.8, rEnd: 3.0, isActive: armRaise > 0.3);
+
+    // Pelota medicinal 3D (NO mancuernas)
+    _drawMedicineBall3D(canvas, ballPos, radius: 13.5);
+  }
+
+  /// 21. DEVIL PRESS (Mancuernas hasta el piso + Burpee + Envión explosivo sobre la cabeza)
+  void _drawDevilPress3D(Canvas canvas, double cx, double floorY) {
+    // Ciclo completo en 4 fases (raw 0..1):
+    // 0.00 - 0.25: Mancuernas apoyadas en el PISO + cuerpo baja a burpee entre las mancuernas
+    // 0.25 - 0.45: Empuja desde las mancuernas en el piso y salta con pies afuera (bisagra)
+    // 0.45 - 0.75: Swing/envión explosivo desde el piso hasta bloqueo vertical arriba de la cabeza
+    // 0.75 - 1.00: Regresa controladamente las mancuernas hasta apoyarlas en el PISO
+    late Offset head, shoulder, hip, knee, ankle, elbow, hand;
+    late Offset dumbbellPos;
+    bool armsActive = false;
+    bool legsActive = false;
+
+    final floorDbPos = Offset(cx + 18, floorY - 8);
+
+    if (raw < 0.25) {
+      final p = raw / 0.25;
+      dumbbellPos = floorDbPos;
+      hand = floorDbPos;
+      shoulder = _lerpOffset(Offset(cx + 16, floorY - 40), Offset(cx + 16, floorY - 14), p);
+      hip = _lerpOffset(Offset(cx - 24, floorY - 32), Offset(cx - 24, floorY - 12), p);
+      knee = Offset(cx - 48, floorY - 8);
+      ankle = Offset(cx - 72, floorY - 3);
+      elbow = Offset(shoulder.dx - 10, floorY - 22);
+      head = Offset(shoulder.dx + 14, shoulder.dy - 4);
+      armsActive = true;
+    } else if (raw < 0.45) {
+      final p = (raw - 0.25) / 0.20;
+      dumbbellPos = floorDbPos;
+      hand = floorDbPos;
+      ankle = _lerpOffset(Offset(cx - 72, floorY - 3), Offset(cx + 4, floorY - 3), p);
+      knee = _lerpOffset(Offset(cx - 48, floorY - 8), Offset(cx + 16, floorY - 32), p);
+      hip = _lerpOffset(Offset(cx - 24, floorY - 12), Offset(cx - 18, floorY - 56), p);
+      shoulder = _lerpOffset(Offset(cx + 16, floorY - 14), Offset(cx + 16, floorY - 58), p);
+      elbow = _lerpOffset(Offset(cx + 6, floorY - 22), Offset(cx + 17, floorY - 34), p);
+      head = Offset(shoulder.dx + 12, shoulder.dy - 8);
+      legsActive = true;
+    } else if (raw < 0.75) {
+      final p = (raw - 0.45) / 0.30;
+      ankle = Offset(cx + 4, floorY - 3);
+      knee = _lerpOffset(Offset(cx + 16, floorY - 32), Offset(cx + 6, floorY - 42), p);
+      hip = _lerpOffset(Offset(cx - 18, floorY - 56), Offset(cx + 2, floorY - 82), p);
+      shoulder = _lerpOffset(Offset(cx + 16, floorY - 58), Offset(cx + 4, floorY - 128), p);
+      head = Offset(shoulder.dx + 4, shoulder.dy - 15);
+      // Trayectoria de la mancuerna desde el PISO pasando al frente hasta arriba de la cabeza
+      hand = Offset(
+        _lerp(floorDbPos.dx, shoulder.dx + 4, p) + math.sin(p * math.pi) * 20,
+        _lerp(floorDbPos.dy, shoulder.dy - 48, p),
+      );
+      elbow = _lerpOffset(shoulder, hand, 0.5);
+      dumbbellPos = hand;
+      armsActive = true;
+      legsActive = true;
+    } else {
+      final p = (raw - 0.75) / 0.25;
+      ankle = Offset(cx + 4, floorY - 3);
+      knee = _lerpOffset(Offset(cx + 6, floorY - 42), Offset(cx + 16, floorY - 32), p);
+      hip = _lerpOffset(Offset(cx + 2, floorY - 82), Offset(cx - 20, floorY - 48), p);
+      shoulder = _lerpOffset(Offset(cx + 4, floorY - 128), Offset(cx + 16, floorY - 44), p);
+      head = Offset(shoulder.dx + 8, shoulder.dy - 12);
+      hand = _lerpOffset(Offset(cx + 8, floorY - 172), floorDbPos, p);
+      elbow = _lerpOffset(shoulder, hand, 0.5);
+      dumbbellPos = hand;
+      armsActive = true;
+    }
+
+    // Dibujar segunda mancuerna ligeramente detrás para dar sensación de par en el suelo
+    _drawDumbbell3D(canvas, Offset(dumbbellPos.dx - 7, dumbbellPos.dy - 3), scale: 0.88);
+
+    _draw3DLimb(canvas, hip, knee, rStart: 8.0, rEnd: 5.4, isActive: legsActive);
+    _draw3DLimb(canvas, knee, ankle, rStart: 5.2, rEnd: 3.6);
+    _draw3DFoot(canvas, ankle);
+    _draw3DTorso(canvas, hip, shoulder, isActive: legsActive || armsActive);
+    _draw3DHead(canvas, head, shoulder);
+    _draw3DLimb(canvas, shoulder, elbow, rStart: 5.0, rEnd: 4.0, isActive: armsActive);
+    _draw3DLimb(canvas, elbow, hand, rStart: 3.8, rEnd: 3.0, isActive: armsActive);
+
+    // Mancuerna principal (toca el piso en las fases 1, 2 y final de 4)
+    _drawDumbbell3D(canvas, dumbbellPos, scale: 0.96);
+  }
+
+  /// 22. MERCENARIOS / RENEGADE ROW (Plancha sobre 2 mancuernas + Flexión + Remo alterno)
+  void _drawRenegadeRow3D(Canvas canvas, double cx, double floorY) {
+    // Fases (raw 0..1):
+    // 0.00 - 0.34: Flexión de brazos entre las dos mancuernas
+    // 0.34 - 0.67: Remo con brazo delantero subiendo mancuerna a la cadera
+    // 0.67 - 1.00: Remo con brazo trasero subiendo la otra mancuerna
+    double pushUpDrop = 0.0;
+    double frontRow = 0.0;
+    double backRow = 0.0;
+
+    if (raw < 0.34) {
+      pushUpDrop = math.sin((raw / 0.34) * math.pi);
+    } else if (raw < 0.67) {
+      frontRow = math.sin(((raw - 0.34) / 0.33) * math.pi);
+    } else {
+      backRow = math.sin(((raw - 0.67) / 0.33) * math.pi);
+    }
+
+    final ankle = Offset(cx + 68, floorY - 4);
+    final knee = Offset(cx + 36, floorY - 18 + 6 * pushUpDrop);
+    final hip = Offset(cx + 4, floorY - 34 + 12 * pushUpDrop);
+    final shoulder = Offset(cx - 42, floorY - 46 + 22 * pushUpDrop);
+    final head = Offset(shoulder.dx - 16, shoulder.dy - 5);
+
+    final floorHandFront = Offset(cx - 42, floorY - 9);
+    final floorHandBack = Offset(cx - 50, floorY - 12);
+
+    // Brazo trasero (apoyado o remando)
+    final handBack = _lerpOffset(
+      floorHandBack,
+      Offset(hip.dx - 16, hip.dy + 2),
+      backRow,
+    );
+    final elbowBack = _lerpOffset(
+      Offset(shoulder.dx - 6, shoulder.dy + 18),
+      Offset(hip.dx - 24, hip.dy - 18),
+      backRow,
+    );
+
+    // Brazo delantero (apoyado o remando)
+    final handFront = _lerpOffset(
+      floorHandFront,
+      Offset(hip.dx - 10, hip.dy + 5),
+      frontRow,
+    );
+    final elbowFront = _lerpOffset(
+      Offset(shoulder.dx + 4 * pushUpDrop, shoulder.dy + 18 - 6 * pushUpDrop),
+      Offset(hip.dx - 18, hip.dy - 16),
+      frontRow,
+    );
+
+    // 1. Brazo trasero + su mancuerna
+    _draw3DLimb(canvas, shoulder, elbowBack, rStart: 4.5, rEnd: 3.6, isActive: backRow > 0.2);
+    _draw3DLimb(canvas, elbowBack, handBack, rStart: 3.5, rEnd: 2.8, isActive: backRow > 0.2);
+    _drawDumbbell3D(canvas, handBack, scale: 0.85);
+
+    // 2. Cuerpo en plancha firme
+    _draw3DLimb(canvas, hip, knee, rStart: 7.6, rEnd: 5.2);
+    _draw3DLimb(canvas, knee, ankle, rStart: 5.0, rEnd: 3.4);
+    _draw3DTorso(canvas, hip, shoulder, isActive: true, facing: -1.0);
+    _draw3DHead(canvas, head, shoulder, facing: -1.0);
+
+    // 3. Brazo delantero + su mancuerna
+    _draw3DLimb(canvas, shoulder, elbowFront, rStart: 5.0, rEnd: 4.0, isActive: frontRow > 0.2 || pushUpDrop > 0.2);
+    _draw3DLimb(canvas, elbowFront, handFront, rStart: 3.8, rEnd: 3.0, isActive: frontRow > 0.2 || pushUpDrop > 0.2);
+    _drawDumbbell3D(canvas, handFront, scale: 0.94);
+  }
+
+  /// 23. PLANCHA CON TOQUES AL HOMBRO (Plancha alta firme alternando toque al hombro contrario)
+  void _drawShoulderTaps3D(Canvas canvas, double cx, double floorY) {
+    final ankle = Offset(cx + 68, floorY - 4);
+    final knee = Offset(cx + 36, floorY - 19);
+    final hip = Offset(cx + 4, floorY - 35);
+    final shoulder = Offset(cx - 42, floorY - 46);
+    final head = Offset(shoulder.dx - 16, shoulder.dy - 6);
+
+    final floorHandFront = Offset(cx - 42, floorY - 4);
+    final floorHandBack = Offset(cx - 50, floorY - 7);
+
+    // 0.0 - 0.5: Mano delantera toca hombro opuesto | 0.5 - 1.0: Mano trasera toca hombro opuesto
+    final tapFront = raw < 0.5 ? math.sin((raw / 0.5) * math.pi) : 0.0;
+    final tapBack = raw >= 0.5 ? math.sin(((raw - 0.5) / 0.5) * math.pi) : 0.0;
+
+    final handBack = _lerpOffset(floorHandBack, Offset(shoulder.dx + 2, shoulder.dy + 2), tapBack);
+    final elbowBack = _lerpOffset(
+      Offset(shoulder.dx - 6, floorY - 25),
+      Offset(shoulder.dx - 12, shoulder.dy + 16),
+      tapBack,
+    );
+
+    final handFront = _lerpOffset(floorHandFront, Offset(shoulder.dx - 2, shoulder.dy + 1), tapFront);
+    final elbowFront = _lerpOffset(
+      Offset(shoulder.dx + 2, floorY - 25),
+      Offset(shoulder.dx + 12, shoulder.dy + 16),
+      tapFront,
+    );
+
+    // Brazo trasero
+    _draw3DLimb(canvas, shoulder, elbowBack, rStart: 4.5, rEnd: 3.6, isActive: tapBack > 0.2);
+    _draw3DLimb(canvas, elbowBack, handBack, rStart: 3.5, rEnd: 2.8, isActive: tapBack > 0.2);
+
+    // Cuerpo en plancha estable (core encendido)
+    _draw3DLimb(canvas, hip, knee, rStart: 7.6, rEnd: 5.2);
+    _draw3DLimb(canvas, knee, ankle, rStart: 5.0, rEnd: 3.4);
+    _draw3DTorso(canvas, hip, shoulder, isActive: true, facing: -1.0);
+    _draw3DHead(canvas, head, shoulder, facing: -1.0);
+
+    // Brazo delantero
+    _draw3DLimb(canvas, shoulder, elbowFront, rStart: 5.0, rEnd: 4.0, isActive: tapFront > 0.2);
+    _draw3DLimb(canvas, elbowFront, handFront, rStart: 3.8, rEnd: 3.0, isActive: tapFront > 0.2);
+
+    // Aro neón de contacto cuando la mano toca el hombro
+    if (tapFront > 0.78 || tapBack > 0.78) {
+      canvas.drawCircle(
+        shoulder,
+        13,
+        Paint()
+          ..color = const Color(0xFFCCFF00).withOpacity(0.55)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.4,
+      );
+    }
+  }
+
+  /// 24. EMPUJE DE TRINEO PESADO (Sled Push con trineo cargado y zancadas potentes)
+  void _drawSledPush3D(Canvas canvas, double cx, double floorY) {
+    // Desplazamiento visual suave del suelo/turf hacia atrás para sensación de avance
+    final turfShift = (raw * 40) % 20;
+    for (double x = cx - 90; x <= cx + 90; x += 20) {
+      canvas.drawLine(
+        Offset(x - turfShift, floorY + 3),
+        Offset(x - turfShift + 8, floorY + 3),
+        Paint()
+          ..color = const Color(0xFFCCFF00).withOpacity(0.35)
+          ..strokeWidth = 2.0,
+      );
+    }
+
+    // Trineo pesado ubicado a la derecha
+    final sledX = cx + 48 + math.sin(raw * 4 * math.pi) * 2.5;
+    _drawHeavySled3D(canvas, sledX, floorY, polesOnLeft: true);
+
+    // Atleta inclinado a 45° empujando los postes con brazos firmes y piernas alternando
+    final handPos = Offset(sledX - 18, floorY - 58);
+    final shoulder = Offset(sledX - 54, floorY - 72);
+    final head = Offset(shoulder.dx + 14, shoulder.dy - 12);
+    final hip = Offset(sledX - 90, floorY - 46);
+
+    final stride = raw * 2 * math.pi * 2; // 2 zancadas por loop
+    final s1 = math.sin(stride);
+    final s2 = math.sin(stride + math.pi);
+
+    // Pierna trasera
+    final ankleBack = Offset(hip.dx - 18 + s2 * 24, floorY - 3 - math.max(0.0, math.cos(stride + math.pi)) * 8);
+    final kneeBack = Offset((hip.dx + ankleBack.dx) * 0.5 + 14, (hip.dy + ankleBack.dy) * 0.5 - 8);
+    _draw3DLimb(canvas, hip, kneeBack, rStart: 7.5, rEnd: 5.0, isActive: s2 > 0);
+    _draw3DLimb(canvas, kneeBack, ankleBack, rStart: 4.8, rEnd: 3.4);
+
+    // Torso inclinado y brazos firmes empujando los postes del trineo
+    _draw3DTorso(canvas, hip, shoulder, isActive: true);
+    _draw3DHead(canvas, head, shoulder);
+    _draw3DLimb(canvas, shoulder, handPos, rStart: 5.0, rEnd: 3.6, isActive: true);
+
+    // Pierna delantera
+    final ankleFront = Offset(hip.dx - 18 + s1 * 24, floorY - 3 - math.max(0.0, math.cos(stride)) * 8);
+    final kneeFront = Offset((hip.dx + ankleFront.dx) * 0.5 + 15, (hip.dy + ankleFront.dy) * 0.5 - 8);
+    _draw3DLimb(canvas, hip, kneeFront, rStart: 8.2, rEnd: 5.6, isActive: s1 > 0);
+    _draw3DLimb(canvas, kneeFront, ankleFront, rStart: 5.4, rEnd: 3.8);
+    _draw3DFoot(canvas, ankleFront);
+  }
+
+  /// 25. TIRÓN DE TRINEO HACIA ATRÁS (Sled Pull con correas tensas caminando hacia atrás)
+  void _drawSledPull3D(Canvas canvas, double cx, double floorY) {
+    // Marcas del suelo moviéndose a la derecha (el atleta camina hacia atrás a la izquierda)
+    final turfShift = (raw * 40) % 20;
+    for (double x = cx - 90; x <= cx + 90; x += 20) {
+      canvas.drawLine(
+        Offset(x + turfShift, floorY + 3),
+        Offset(x + turfShift + 8, floorY + 3),
+        Paint()
+          ..color = const Color(0xFF00E5FF).withOpacity(0.35)
+          ..strokeWidth = 2.0,
+      );
+    }
+
+    // Trineo pesado a la derecha con discos cargados
+    final sledX = cx + 58 - math.sin(raw * 4 * math.pi) * 2.0;
+    _drawHeavySled3D(canvas, sledX, floorY, polesOnLeft: false);
+
+    // Atleta mirando al trineo (hacia la derecha), inclinado hacia atrás en media sentadilla tirando de las correas
+    final hip = Offset(cx - 52, floorY - 56);
+    final shoulder = Offset(cx - 64, floorY - 100);
+    final head = Offset(shoulder.dx + 4, shoulder.dy - 16);
+
+    final pullPulse = 0.5 - 0.5 * math.cos(raw * 4 * math.pi);
+    final hand = Offset(cx - 22 - pullPulse * 12, floorY - 78);
+    final elbow = Offset((shoulder.dx + hand.dx) * 0.5 - 4, shoulder.dy + 22);
+
+    // Correas / soga tensa conectando el chasis del trineo con las manos del atleta
+    canvas.drawLine(
+      Offset(sledX - 24, floorY - 10),
+      hand,
+      Paint()
+        ..color = const Color(0xFFCCFF00)
+        ..strokeWidth = 3.0
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawLine(
+      Offset(sledX - 22, floorY - 14),
+      Offset(hand.dx, hand.dy - 3),
+      Paint()
+        ..color = const Color(0xFF00E5FF)
+        ..strokeWidth = 1.8,
+    );
+
+    final stride = raw * 2 * math.pi * 2;
+    final s1 = math.sin(stride);
+    final s2 = math.sin(stride + math.pi);
+
+    // Pierna trasera (paso atrás)
+    final ankleBack = Offset(hip.dx + 16 + s2 * 22, floorY - 3 - math.max(0.0, math.cos(stride + math.pi)) * 7);
+    final kneeBack = Offset(hip.dx + 22 + s2 * 10, floorY - 32);
+    _draw3DLimb(canvas, hip, kneeBack, rStart: 7.5, rEnd: 5.0, isActive: true);
+    _draw3DLimb(canvas, kneeBack, ankleBack, rStart: 4.8, rEnd: 3.4);
+
+    // Torso inclinado atrás y brazos jalando las correas
+    _draw3DTorso(canvas, hip, shoulder, isActive: true);
+    _draw3DHead(canvas, head, shoulder);
+
+    // Pierna delantera
+    final ankleFront = Offset(hip.dx + 16 + s1 * 22, floorY - 3 - math.max(0.0, math.cos(stride)) * 7);
+    final kneeFront = Offset(hip.dx + 22 + s1 * 10, floorY - 32);
+    _draw3DLimb(canvas, hip, kneeFront, rStart: 8.2, rEnd: 5.6, isActive: true);
+    _draw3DLimb(canvas, kneeFront, ankleFront, rStart: 5.4, rEnd: 3.8);
+    _draw3DFoot(canvas, ankleFront);
+
+    // Brazo jalando la correa
+    _draw3DLimb(canvas, shoulder, elbow, rStart: 5.0, rEnd: 4.0, isActive: true);
+    _draw3DLimb(canvas, elbow, hand, rStart: 3.8, rEnd: 3.0, isActive: true);
+    canvas.drawCircle(hand, 4.2, Paint()..color = const Color(0xFFCCFF00));
+  }
+
   void _drawPhaseAndEquipmentBadges(Canvas canvas, Size size) {
     final phaseText = isConcentric
         ? 'CONCÉNTRICA (Exhala ↑)'
@@ -3767,6 +4829,7 @@ class _BiomechanicsPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _BiomechanicsPainter oldDelegate) {
     return oldDelegate.t != t ||
+        oldDelegate.raw != raw ||
         oldDelegate.isConcentric != isConcentric ||
         oldDelegate.isFemale != isFemale ||
         oldDelegate.pattern != pattern ||
