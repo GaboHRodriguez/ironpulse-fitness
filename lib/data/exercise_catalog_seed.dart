@@ -12,6 +12,7 @@ class ExerciseCatalogSeed {
     'Tríceps',
     'Abdomen y Core',
     'Pantorrillas y Antebrazos',
+    'Cardio / Funcional',
   ];
 
   static const List<String> equipmentTypes = [
@@ -24,6 +25,8 @@ class ExerciseCatalogSeed {
     'Barra EZ',
     'Peso Corporal',
     'Kettlebell / Disco',
+    'Cardio / Ergómetro',
+    'Funcional / Trineo / Saco',
   ];
 
   static final List<Exercise> initialExercises = [
@@ -1139,11 +1142,465 @@ class ExerciseCatalogSeed {
       commonMistakes:
           'Levantar todo el antebrazo del banco ayudándose con el bíceps.',
     ),
+
+    // =========================================================================
+    // 10. CARDIO, FUNCIONAL, HÍBRIDO Y OLÍMPICOS (CIRCUITOS EMOM / AMRAP / HIIT)
+    // =========================================================================
+    Exercise(
+      name: 'Máquina de Remo (Rowing Ergómetro)',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Espalda, Cuádriceps, Glúteos, Isquiotibiales, Core, Bíceps',
+      equipment: 'Cardio / Ergómetro',
+      movementPattern: 'row',
+      difficulty: 'Principiante',
+      instructions:
+          '1. Ajusta las correas de los pies y toma el maneral con agarre prono relajado.\n'
+          '2. Empuja primero con las piernas (60% de la potencia), luego inclina levemente el torso hacia atrás (20%) y finalmente tira del maneral hacia la parte baja del pecho (20%).\n'
+          '3. Regresa en orden inverso: brazos, torso y finalmente flexión de rodillas manteniendo un ritmo fluido.',
+      commonMistakes:
+          'Tirar con los brazos antes de extender las piernas o encorvar la zona lumbar al llegar adelante.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/06/Rowing-Machine.gif',
+    ),
+    Exercise(
+      name: 'SkiErg (Máquina de Esquí Nórdico)',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Dorsales, Tríceps, Abdomen, Core, Hombros, Glúteos',
+      equipment: 'Cardio / Ergómetro',
+      movementPattern: 'lat_pulldown',
+      difficulty: 'Principiante',
+      instructions:
+          '1. Párate frente al SkiErg con pies al ancho de hombros y sujeta las empuñaduras arriba.\n'
+          '2. Inicia cada jalón contrayendo el abdomen y bajando la cadera levemente mientras tiras fuerte hacia abajo y atrás con los brazos casi extendidos.\n'
+          '3. Vuelve a extenderte hacia arriba con control preparando la siguiente tracción potente.',
+      commonMistakes:
+          'Hacer fuerza únicamente con los brazos sin involucrar el core ni el peso corporal.',
+    ),
+    Exercise(
+      name: 'Bici Fija / Assault Bike (Bicicleta Cardio)',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Cuádriceps, Isquiotibiales, Glúteos, Pantorrillas, Tren Superior (en AirBike)',
+      equipment: 'Cardio / Ergómetro',
+      movementPattern: 'squat',
+      difficulty: 'Principiante',
+      instructions:
+          '1. Ajusta la altura del asiento para que al pedalear abajo quede una ligera flexión de rodilla.\n'
+          '2. Mantén el pecho erguido, cadencia constante (Zona 2-3 para aeróbico o máxima potencia para intervalos) y coordina brazos y piernas si usas Assault Bike.',
+      commonMistakes:
+          'Asiento demasiado bajo que sobrecarga las rodillas o balancear excesivamente los hombros.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/06/Stationary-Bike.gif',
+    ),
+    Exercise(
+      name: 'Paseos de Granjero con Pesas Rusas (Farmer\'s Carry)',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Trapecios, Antebrazos, Core, Oblicuos, Glúteos, Estabilizadores',
+      equipment: 'Kettlebell / Disco',
+      movementPattern: 'shrug',
+      difficulty: 'Principiante',
+      instructions:
+          '1. Levanta dos pesas rusas o mancuernas pesadas con técnica de peso muerto (espalda recta).\n'
+          '2. Camina con pasos firmes y controlados manteniendo los hombros atrás y abajo, pecho alto y abdomen bloqueado.\n'
+          '3. Evita inclinarte hacia los lados durante todo el trayecto.',
+      commonMistakes:
+          'Dejar caer los hombros hacia adelante o caminar balanceando el torso lateralmente.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2022/02/Farmers-walk_Cardio.gif',
+    ),
+    Exercise(
+      name: 'Escaladores (Mountain Climbers)',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Abdomen, Core, Flexores de Cadera, Hombros, Cuádriceps',
+      equipment: 'Peso Corporal',
+      movementPattern: 'plank',
+      difficulty: 'Principiante',
+      instructions:
+          '1. Adopta posición de plancha alta con las manos directamente debajo de los hombros.\n'
+          '2. Lleva alternadamente una rodilla y luego la otra hacia el pecho a ritmo dinámico.\n'
+          '3. Mantén la cadera estable y baja sin rebotar hacia el techo.',
+      commonMistakes:
+          'Levantar los glúteos formando una carpa o adelantar demasiado los hombros sobre las muñecas.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Mountain-climber.gif',
+    ),
+    Exercise(
+      name: 'Burpee Broad Jumps (Burpee con Salto Largo)',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Cuádriceps, Glúteos, Pecho, Tríceps, Hombros, Core',
+      equipment: 'Peso Corporal',
+      movementPattern: 'thruster',
+      difficulty: 'Avanzado',
+      instructions:
+          '1. Baja al suelo apoyando manos, extiende las piernas atrás y toca el pecho en el piso.\n'
+          '2. Empuja hacia arriba trayendo los pies cerca de las manos en posición estable de sentadilla.\n'
+          '3. Impúlsate con los brazos y salta hacia adelante con ambos pies aterrizando suavemente con rodillas flexionadas.',
+      commonMistakes:
+          'Aterrizar con las rodillas rígidas o arquear la zona lumbar al levantarse del suelo.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Burpee.gif',
+    ),
+    Exercise(
+      name: 'Wall Balls (Lanzamiento de Balón Medicinal a Pared)',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Cuádriceps, Glúteos, Hombros, Tríceps, Core',
+      equipment: 'Funcional / Trineo / Saco',
+      movementPattern: 'thruster',
+      difficulty: 'Intermedio',
+      instructions:
+          '1. Párate a un brazo de distancia de la pared sosteniendo el balón medicinal frente al pecho.\n'
+          '2. Baja en sentadilla profunda manteniendo el pecho alto y los codos debajo del balón.\n'
+          '3. Sube de forma explosiva y lanza el balón al objetivo en la pared; recíbelo amortiguando directo hacia la siguiente sentadilla.',
+      commonMistakes:
+          'Separarse demasiado de la pared o atrapar el balón con la espalda encorvada.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2022/10/Wall-Ball.gif',
+    ),
+    Exercise(
+      name: 'Devil Press con Mancuernas',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Hombros, Glúteos, Isquiotibiales, Espalda, Pecho, Core',
+      equipment: 'Mancuernas',
+      movementPattern: 'thruster',
+      difficulty: 'Avanzado',
+      instructions:
+          '1. Con dos mancuernas en el suelo, haz un burpee completo llevando el pecho entre ellas.\n'
+          '2. Salta llevando los pies por fuera de las mancuernas con la espalda recta.\n'
+          '3. Balancea las mancuernas entre las piernas con un golpe de cadera explosivo y llévalas directo por encima de la cabeza en un solo movimiento.',
+      commonMistakes:
+          'Redondear la espalda baja al despegar las mancuernas del suelo.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2022/10/Dumbbell-Burpee.gif',
+    ),
+    Exercise(
+      name: 'Mercenarios / Renegade Row con Mancuernas',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Core, Dorsales, Pecho, Tríceps, Hombros, Oblicuos',
+      equipment: 'Mancuernas',
+      movementPattern: 'plank',
+      difficulty: 'Intermedio',
+      instructions:
+          '1. Colócate en posición de plancha alta sujetando dos mancuernas hexagonales con los pies ligeramente más abiertos que las caderas para estabilizar.\n'
+          '2. Realiza una flexión de brazos controlada y luego rema llevando una mancuerna hacia la cadera sin rotar la pelvis.\n'
+          '3. Alterna el remo con el brazo contrario manteniendo abdomen y glúteos totalmente tensos.',
+      commonMistakes:
+          'Girar la cadera de lado a lado al remar o dejar hundir la zona lumbar.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Renegade-Row.gif',
+    ),
+    Exercise(
+      name: 'Plancha con Toque de Hombros (Shoulder Taps)',
+      muscleGroup: 'Abdomen y Core',
+      secondaryMuscles: 'Recto Abdominal, Oblicuos, Deltoides, Estabilizadores',
+      equipment: 'Peso Corporal',
+      movementPattern: 'plank',
+      difficulty: 'Principiante',
+      instructions:
+          '1. Adopta posición de plancha alta con manos bajo hombros y pies al ancho de caderas.\n'
+          '2. Despega una mano y toca el hombro contrario mientras resistes cualquier balanceo de la cadera.\n'
+          '3. Alterna ambos lados manteniendo la columna neutra y el abdomen firme.',
+      commonMistakes:
+          'Balancear la pelvis de un lado a otro en cada toque.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Plank-Shoulder-Taps.gif',
+    ),
+    Exercise(
+      name: 'Empuje de Trineo Pesado (Sled Push)',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Cuádriceps, Glúteos, Pantorrillas, Core, Hombros',
+      equipment: 'Funcional / Trineo / Saco',
+      movementPattern: 'lunge',
+      difficulty: 'Intermedio',
+      instructions:
+          '1. Apoya las manos en los postes del trineo con los brazos casi extendidos (o flexionados cerca del pecho) e inclina el torso a 45°.\n'
+          '2. Mantén la espalda neutra, activa el core y empuja el suelo con pasos potentes y constantes extendiendo cadera y rodilla.\n'
+          '3. Mantén la mirada hacia abajo y adelante sin encorvar la columna.',
+      commonMistakes:
+          'Doblar y estirar los brazos perdiendo transferencia de fuerza desde las piernas.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2022/02/Sled-Push.gif',
+    ),
+    Exercise(
+      name: 'Tirón de Trineo hacia Atrás (Sled Pull)',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Cuádriceps, Espalda Alta, Dorsales, Antebrazos, Glúteos, Core',
+      equipment: 'Funcional / Trineo / Saco',
+      movementPattern: 'row',
+      difficulty: 'Intermedio',
+      instructions:
+          '1. Toma las correas o cuerda del trineo de frente a él, baja la cadera en media sentadilla e inclina el torso levemente atrás.\n'
+          '2. Camina hacia atrás con pasos cortos y firmes manteniendo los brazos tensos (o tirando mano sobre mano).\n'
+          '3. Siente la tracción constante en cuádriceps, espalda y agarre durante toda la distancia.',
+      commonMistakes:
+          'Pararse completamente recto perdiendo palanca o tirar dando sacudones con la zona lumbar.',
+    ),
+    Exercise(
+      name: 'Estocadas Caminadas con Corebag / Saco en Espalda',
+      muscleGroup: 'Cuádriceps',
+      secondaryMuscles: 'Glúteos, Isquiotibiales, Core, Estabilizadores',
+      equipment: 'Funcional / Trineo / Saco',
+      movementPattern: 'lunge',
+      difficulty: 'Intermedio',
+      instructions:
+          '1. Coloca el Corebag o saco búlgaro sobre la parte superior de la espalda/hombros sujetando bien las asas.\n'
+          '2. Da zancadas amplias hacia adelante bajando la rodilla trasera suavemente cerca del suelo.\n'
+          '3. Empuja con toda la planta del pie delantero para avanzar manteniendo el torso erguido y el ritmo constante.',
+      commonMistakes:
+          'Inclinarse excesivamente hacia adelante o golpear la rodilla contra el suelo.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/05/Walking-Lunge.gif',
+    ),
+    Exercise(
+      name: 'Subidas al Cajón (Box Step-Ups / Box Jumps)',
+      muscleGroup: 'Cuádriceps',
+      secondaryMuscles: 'Glúteos, Isquiotibiales, Pantorrillas, Core',
+      equipment: 'Funcional / Trineo / Saco',
+      movementPattern: 'lunge',
+      difficulty: 'Principiante',
+      instructions:
+          '1. Coloca toda la planta de un pie firmemente sobre el cajón.\n'
+          '2. Empuja con la pierna elevada hasta extender completamente cadera y rodilla arriba sin impulsarte en exceso con el pie de abajo.\n'
+          '3. Desciende controlado y alterna la pierna (o realiza salto explosivo aterrizando suave si haces Box Jumps).',
+      commonMistakes:
+          'Dejar el talón colgando fuera del cajón o colapsar la rodilla hacia adentro.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Step-up.gif',
+    ),
+    Exercise(
+      name: 'Clean con Barra (Cargada de Potencia / Power Clean)',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Glúteos, Isquiotibiales, Trapecios, Cuádriceps, Espalda, Hombros, Core',
+      equipment: 'Barra',
+      movementPattern: 'deadlift',
+      difficulty: 'Avanzado',
+      instructions:
+          '1. Inicia en posición de peso muerto con la barra pegada a las tibias y espalda neutra.\n'
+          '2. Empuja el suelo con las piernas y, al pasar la barra por los muslos, realiza una triple extensión explosiva (tobillos, rodillas, cadera) encogiendo los hombros.\n'
+          '3. Métete rápido bajo la barra recibiéndola en posición de front rack (codos altos al frente) amortiguando con un cuarto de sentadilla.',
+      commonMistakes:
+          'Tirar de la barra con los bíceps antes de extender la cadera o recibir la barra con los codos apuntando abajo.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Power-Clean.gif',
+    ),
+    Exercise(
+      name: 'Snatch con Mancuerna (Arranque Unilateral / DB Snatch)',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Glúteos, Isquiotibiales, Hombros, Trapecios, Tríceps, Core',
+      equipment: 'Mancuernas',
+      movementPattern: 'kettlebell_swing',
+      difficulty: 'Intermedio',
+      instructions:
+          '1. Coloca la mancuerna entre tus pies, baja la cadera con la espalda totalmente recta y tómala con una mano.\n'
+          '2. Extiende las piernas y la cadera con potencia guiando la mancuerna pegada al cuerpo (codo alto).\n'
+          '3. En un solo movimiento continuo, empújala y bloquéala firme sobre tu cabeza con el brazo extendido; baja con control y alterna.',
+      commonMistakes:
+          'Alejar la mancuerna del cuerpo en arco como un swing en lugar de subirla en línea vertical pegada al torso.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2022/04/Dumbbell-Snatch.gif',
+    ),
+    Exercise(
+      name: 'Sumo Deadlift High Pull (Peso Muerto Sumo + Remo al Mentón)',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Glúteos, Aductores, Isquiotibiales, Trapecios, Deltoides, Bíceps',
+      equipment: 'Kettlebell / Disco',
+      movementPattern: 'deadlift',
+      difficulty: 'Intermedio',
+      instructions:
+          '1. Separa los pies bien anchos (postura sumo) con puntas hacia afuera y la barra o kettlebell en el centro.\n'
+          '2. Despega el peso extendiendo piernas y cadera con potencia manteniendo el pecho alto.\n'
+          '3. Aprovecha la extensión de cadera para continuar tirando del peso hacia la línea de las clavículas con los codos altos y abiertos.',
+      commonMistakes:
+          'Flexionar los brazos demasiado pronto antes de extender la cadera o redondear la espalda baja.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Kettlebell-Sumo-High-Pull.gif',
+    ),
+    Exercise(
+      name: 'Battle Ropes (Cuerdas de Batalla)',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Hombros, Antebrazos, Core, Espalda, Cuádriceps (isométrico)',
+      equipment: 'Funcional / Trineo / Saco',
+      movementPattern: 'row',
+      difficulty: 'Principiante',
+      instructions:
+          '1. Toma los extremos de las cuerdas y adopta una postura atlética en media sentadilla con el abdomen contraído.\n'
+          '2. Genera ondas alternas rápidas y potentes moviendo los brazos desde los hombros durante todo el intervalo.\n'
+          '3. Mantén la cadera estable y la respiración rítmica sin encorvar la espalda.',
+      commonMistakes:
+          'Pararse con las rodillas rígidas o mover solo las muñecas haciendo ondas muy cortas.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/06/Battle-Rope.gif',
+    ),
+    Exercise(
+      name: 'Sprint / Carrera de Alta Intensidad (HIIT)',
+      muscleGroup: 'Cardio / Funcional',
+      secondaryMuscles: 'Cuádriceps, Isquiotibiales, Glúteos, Pantorrillas, Core',
+      equipment: 'Peso Corporal',
+      movementPattern: 'lunge',
+      difficulty: 'Intermedio',
+      instructions:
+          '1. Realiza un calentamiento progresivo antes de acelerar al 85%-95% de tu velocidad máxima.\n'
+          '2. Inclina levemente el cuerpo hacia adelante, eleva las rodillas con braceo enérgico a 90° y apoya con el mediopié.\n'
+          '3. Respeta al máximo el intervalo de trabajo y descanso pasivo para sostener alta calidad en cada ronda.',
+      commonMistakes:
+          'Salir al 100% sin entrar en calor o tensar los hombros y el cuello al correr.',
+      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/06/Running.gif',
+    ),
   ];
 
   /// Plantillas prearmadas listas para importar en 1 clic
   static List<Map<String, dynamic>> getPresetRoutineTemplates() {
     return [
+      {
+        'name': 'Rutina Híbrida: Fuerza + Circuitos Metabólicos (5 Días)',
+        'days_per_week': 5,
+        'description':
+            'Combina bloques de fuerza y accesorios de musculación con circuitos metabólicos reales (EMOM 20\' / 40\', AMRAP 15\', Rondas con Trineo/Thrusters y HIIT final). Adaptada 100% al plan híbrido de 5 días.',
+        'days': [
+          {
+            'day_number': 1,
+            'day_name': 'Día 1: Tracción y Potencia Cardíaca',
+            'blocks': [
+              {
+                'name': 'Bloque A (Fuerza)',
+                'block_type': 'strength',
+                'exercises': [
+                  {'name': 'Peso Muerto Convencional o Sumo con Barra', 'sets': 3, 'reps': '6-8'},
+                  {'name': 'Dominadas Pronas (Pull-Ups)', 'sets': 3, 'reps': '8-10', 'notes': 'O alternar con Remo con barra'},
+                ],
+              },
+              {
+                'name': 'Bloque B (Accesorios)',
+                'block_type': 'strength',
+                'exercises': [
+                  {'name': 'Remo Unilateral con Mancuerna (Serrucho)', 'sets': 3, 'reps': '12'},
+                  {'name': 'Curl de Bíceps con Barra Recta', 'sets': 3, 'reps': '15'},
+                ],
+              },
+              {
+                'name': 'Bloque C (Híbrido / Metabólico)',
+                'block_type': 'emom',
+                'duration_minutes': 20,
+                'rounds': 5,
+                'notes': 'Alterna 1 ejercicio cada minuto durante 20 minutos (5 vueltas completas).',
+                'exercises': [
+                  {'name': 'Máquina de Remo (Rowing Ergómetro)', 'sets': 1, 'reps': 'Minuto 1'},
+                  {'name': 'Paseos de Granjero con Pesas Rusas (Farmer\'s Carry)', 'sets': 1, 'reps': 'Minuto 2'},
+                  {'name': 'Escaladores (Mountain Climbers)', 'sets': 1, 'reps': 'Minuto 3'},
+                  {'name': 'Burpee Broad Jumps (Burpee con Salto Largo)', 'sets': 1, 'reps': 'Minuto 4'},
+                ],
+              },
+            ],
+          },
+          {
+            'day_number': 2,
+            'day_name': 'Día 2: Empuje y Resistencia de Brazos',
+            'blocks': [
+              {
+                'name': 'Bloque A (Fuerza)',
+                'block_type': 'strength',
+                'exercises': [
+                  {'name': 'Press de Banca Plano con Barra', 'sets': 3, 'reps': '8', 'notes': 'Con barra o mancuernas'},
+                  {'name': 'Press Militar con Barra de Pie o Sentado (Overhead Press)', 'sets': 3, 'reps': '8'},
+                ],
+              },
+              {
+                'name': 'Bloque B (Accesorios)',
+                'block_type': 'strength',
+                'exercises': [
+                  {'name': 'Flexiones de Brazos (Push-Ups)', 'sets': 3, 'reps': 'al fallo'},
+                  {'name': 'Elevaciones Laterales con Mancuernas', 'sets': 3, 'reps': '15'},
+                ],
+              },
+              {
+                'name': 'Bloque C (Híbrido / Metabólico)',
+                'block_type': 'amrap',
+                'duration_minutes': 15,
+                'notes': 'Completa la mayor cantidad de rondas posibles en 15 minutos continuos.',
+                'exercises': [
+                  {'name': 'Wall Balls (Lanzamiento de Balón Medicinal a Pared)', 'sets': 1, 'reps': '20 reps'},
+                  {'name': 'SkiErg (Máquina de Esquí Nórdico)', 'sets': 1, 'reps': '20 Calorías'},
+                  {'name': 'Devil Press con Mancuernas', 'sets': 1, 'reps': '10 reps'},
+                  {'name': 'Mercenarios / Renegade Row con Mancuernas', 'sets': 1, 'reps': '10 reps'},
+                  {'name': 'Plancha con Toque de Hombros (Shoulder Taps)', 'sets': 1, 'reps': '30 reps'},
+                ],
+              },
+            ],
+          },
+          {
+            'day_number': 3,
+            'day_name': 'Día 3: Cadena Posterior & Poder Explosivo',
+            'blocks': [
+              {
+                'name': 'Bloque A (Fuerza)',
+                'block_type': 'strength',
+                'exercises': [
+                  {'name': 'Sentadilla Goblet con Mancuerna o Kettlebell', 'sets': 4, 'reps': '10', 'notes': 'Profunda con Pesa Rusa pesada'},
+                  {'name': 'Hip Thrust con Barra (Empuje de Cadera)', 'sets': 4, 'reps': '12'},
+                ],
+              },
+              {
+                'name': 'Bloque B (Accesorios)',
+                'block_type': 'strength',
+                'exercises': [
+                  {'name': 'Sentadilla Búlgara con Mancuernas o Barra', 'sets': 3, 'reps': '12'},
+                  {'name': 'Zancadas / Estocadas con Mancuernas o Barra (Lunges)', 'sets': 3, 'reps': '10'},
+                ],
+              },
+              {
+                'name': 'Bloque C (Híbrido)',
+                'block_type': 'rounds',
+                'rounds': 6,
+                'notes': 'Completa las 6 rondas manteniendo buena técnica en trineo y explosividad en swings.',
+                'exercises': [
+                  {'name': 'Empuje de Trineo Pesado (Sled Push)', 'sets': 1, 'reps': '20 metros'},
+                  {'name': 'Sentadillas con Empuje (Thrusters con Mancuernas o Barra)', 'sets': 1, 'reps': '15 reps'},
+                  {'name': 'Tirón de Trineo hacia Atrás (Sled Pull)', 'sets': 1, 'reps': '20 metros'},
+                  {'name': 'Swing con Pesa Rusa o Mancuerna (Kettlebell Swing)', 'sets': 1, 'reps': '20 reps'},
+                ],
+              },
+            ],
+          },
+          {
+            'day_number': 4,
+            'day_name': 'Día 4: Full Body Híbrido (Capacidad Aeróbica)',
+            'day_notes': 'Este día busca un ritmo constante (Zona 2-3 de cardio) combinado con movimientos funcionales.',
+            'blocks': [
+              {
+                'name': 'Bloque Único (EMOM Aeróbico)',
+                'block_type': 'emom',
+                'duration_minutes': 40,
+                'rounds': 8,
+                'notes': '8 vueltas en total rotando 1 estación por minuto (ritmo constante Zona 2-3).',
+                'exercises': [
+                  {'name': 'SkiErg (Máquina de Esquí Nórdico)', 'sets': 1, 'reps': 'Minuto 1'},
+                  {'name': 'Estocadas Caminadas con Corebag / Saco en Espalda', 'sets': 1, 'reps': 'Minuto 2'},
+                  {'name': 'Bici Fija / Assault Bike (Bicicleta Cardio)', 'sets': 1, 'reps': 'Minuto 3'},
+                  {'name': 'Subidas al Cajón (Box Step-Ups / Box Jumps)', 'sets': 1, 'reps': 'Minuto 4'},
+                  {'name': 'Máquina de Remo (Rowing Ergómetro)', 'sets': 1, 'reps': 'Minuto 5'},
+                ],
+              },
+            ],
+          },
+          {
+            'day_number': 5,
+            'day_name': 'Día 5: Compuestos + HIIT Final',
+            'blocks': [
+              {
+                'name': 'Bloque A (Fuerza)',
+                'block_type': 'strength',
+                'exercises': [
+                  {'name': 'Clean con Barra (Cargada de Potencia / Power Clean)', 'sets': 4, 'reps': '6-8'},
+                  {'name': 'Press Militar con Barra de Pie o Sentado (Overhead Press)', 'sets': 4, 'reps': '6-8'},
+                ],
+              },
+              {
+                'name': 'Bloque B (Circuito Compuesto)',
+                'block_type': 'rounds',
+                'rounds': 4,
+                'exercises': [
+                  {'name': 'Snatch con Mancuerna (Arranque Unilateral / DB Snatch)', 'sets': 1, 'reps': '12 reps'},
+                  {'name': 'Sumo Deadlift High Pull (Peso Muerto Sumo + Remo al Mentón)', 'sets': 1, 'reps': '12 reps'},
+                  {'name': 'Battle Ropes (Cuerdas de Batalla)', 'sets': 1, 'reps': '30 seg'},
+                ],
+              },
+              {
+                'name': 'Bloque C (HIIT Quema-Grasa)',
+                'block_type': 'hiit',
+                'rounds': 20,
+                'work_seconds': 30,
+                'rest_seconds': 30,
+                'notes': '20 Rondas de 30 segundos de sprint máximo / 30 segundos de descanso pasivo.',
+                'exercises': [
+                  {'name': 'Sprint / Carrera de Alta Intensidad (HIIT)', 'sets': 1, 'reps': '30" sprint / 30" desc.'},
+                ],
+              },
+            ],
+          },
+        ],
+      },
       {
         'name': 'Push / Pull / Legs (Empuje - Tirón - Pierna)',
         'days_per_week': 3,

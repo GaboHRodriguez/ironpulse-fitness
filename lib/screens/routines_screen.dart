@@ -5,6 +5,38 @@ import '../services/database_service.dart';
 import 'exercises_catalog_screen.dart';
 import 'workout_session_screen.dart';
 
+Color blockTypeColor(String blockType) {
+  switch (blockType) {
+    case 'emom':
+      return const Color(0xFF00E5FF);
+    case 'amrap':
+      return const Color(0xFFFF9100);
+    case 'rounds':
+      return const Color(0xFFE040FB);
+    case 'hiit':
+      return const Color(0xFFFF5252);
+    case 'strength':
+    default:
+      return const Color(0xFFCCFF00);
+  }
+}
+
+IconData blockTypeIcon(String blockType) {
+  switch (blockType) {
+    case 'emom':
+      return Icons.timer_rounded;
+    case 'amrap':
+      return Icons.all_inclusive_rounded;
+    case 'rounds':
+      return Icons.repeat_rounded;
+    case 'hiit':
+      return Icons.local_fire_department_rounded;
+    case 'strength':
+    default:
+      return Icons.fitness_center_rounded;
+  }
+}
+
 class RoutinesScreen extends StatefulWidget {
   final String username;
   final String weightUnit;
@@ -66,9 +98,9 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
       ),
       builder: (ctx) => DraggableScrollableSheet(
         expand: false,
-        initialChildSize: 0.72,
+        initialChildSize: 0.78,
         minChildSize: 0.5,
-        maxChildSize: 0.9,
+        maxChildSize: 0.94,
         builder: (ctx, scrollCtrl) => ListView(
           controller: scrollCtrl,
           padding: const EdgeInsets.all(20),
@@ -83,38 +115,77 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Hola ${widget.username}, puedes importar cualquiera de estas divisiones profesionales y luego modificar sus días, series o ejercicios a tu gusto.',
+              'Hola ${widget.username}, puedes importar rutinas clásicas de musculación o planes híbridos con bloques de fuerza + circuitos (EMOM, AMRAP, Rondas y HIIT).',
               style: const TextStyle(color: Colors.white70, fontSize: 13.5),
             ),
             const SizedBox(height: 16),
             ...templates.map((tpl) {
               final daysList = tpl['days'] as List<dynamic>;
+              final hasBlocks = daysList.any((d) => d['blocks'] != null);
               return Card(
                 margin: const EdgeInsets.only(bottom: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  side: BorderSide(
+                    color: hasBlocks
+                        ? const Color(0xFF00E5FF).withOpacity(0.65)
+                        : const Color(0xFF28344B),
+                    width: hasBlocks ? 1.5 : 1.0,
+                  ),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        alignment: WrapAlignment.spaceBetween,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFCCFF00).withOpacity(0.18),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              '${tpl['days_per_week']} Días / Semana',
-                              style: const TextStyle(
-                                color: Color(0xFFCCFF00),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color:
+                                      const Color(0xFFCCFF00).withOpacity(0.18),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  '${tpl['days_per_week']} Días / Semana',
+                                  style: const TextStyle(
+                                    color: Color(0xFFCCFF00),
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ),
-                            ),
+                              if (hasBlocks) ...[
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF00E5FF)
+                                        .withOpacity(0.18),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Text(
+                                    'BLOQUES + CIRCUITOS',
+                                    style: TextStyle(
+                                      color: Color(0xFF00E5FF),
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
-                          const Spacer(),
                           FilledButton.icon(
                             onPressed: () async {
                               Navigator.pop(ctx);
@@ -335,7 +406,6 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
                   await DatabaseService.instance
                       .copyRoutineToUser(routine, createdUser.id!);
                 }
-                // Mantener activo al usuario original si existía
                 if (currentUser?.id != null) {
                   await DatabaseService.instance
                       .switchActiveUser(currentUser!.id!);
@@ -439,7 +509,7 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          'Puedes crear una rutina desde cero eligiendo cuántos días a la semana entrenas, los ejercicios, series y repeticiones, o cargar una plantilla prearmada (Push/Pull/Legs, Torso/Pierna, Full Body).',
+                          'Crea una rutina combinando bloques de musculación y circuitos (EMOM, AMRAP, Rondas o HIIT), o importa en 1 clic la Rutina Híbrida de 5 días.',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: Colors.white70, height: 1.4),
                         ),
@@ -581,10 +651,11 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
                               ),
                             ],
                             const Divider(height: 24),
-                            // Listado de días de la rutina semanal
+                            // Listado de días de la rutina semanal con sus Bloques y Circuitos
                             ...routine.days.map((day) {
+                              final blocks = day.effectiveBlocks;
                               return Container(
-                                margin: const EdgeInsets.only(bottom: 10),
+                                margin: const EdgeInsets.only(bottom: 12),
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFF111622),
@@ -633,60 +704,164 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
                                         ),
                                       ],
                                     ),
+                                    if (day.notes.isNotEmpty) ...[
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        'Nota: ${day.notes}',
+                                        style: const TextStyle(
+                                          color: Colors.white60,
+                                          fontStyle: FontStyle.italic,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
                                     const SizedBox(height: 8),
-                                    if (day.exercises.isEmpty)
+                                    if (blocks.isEmpty)
                                       const Text(
-                                        'Sin ejercicios asignados aún.',
+                                        'Sin bloques ni circuitos asignados aún.',
                                         style: TextStyle(
                                             color: Colors.white54,
                                             fontSize: 12.5),
                                       )
                                     else
-                                      ...day.exercises.map((item) {
-                                        final exName = item.exercise?.name ??
-                                            'Ejercicio #${item.exerciseId}';
-                                        final eq =
-                                            item.exercise?.equipment ?? '';
-                                        return Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 3),
-                                          child: Row(
+                                      ...blocks.map((blk) {
+                                        final color =
+                                            blockTypeColor(blk.blockType);
+                                        return Container(
+                                          margin:
+                                              const EdgeInsets.only(bottom: 8),
+                                          padding: const EdgeInsets.all(10),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFF161E2F),
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                            border: Border.all(
+                                              color: color.withOpacity(0.35),
+                                            ),
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
-                                              const Icon(
-                                                Icons.bolt_rounded,
-                                                size: 15,
-                                                color: Color(0xFF00E5FF),
+                                              Row(
+                                                children: [
+                                                  Icon(
+                                                    blockTypeIcon(
+                                                        blk.blockType),
+                                                    size: 15,
+                                                    color: color,
+                                                  ),
+                                                  const SizedBox(width: 6),
+                                                  Expanded(
+                                                    child: Text(
+                                                      blk.name,
+                                                      style: TextStyle(
+                                                        color: color,
+                                                        fontWeight:
+                                                            FontWeight.w800,
+                                                        fontSize: 13,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Container(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 2,
+                                                    ),
+                                                    decoration: BoxDecoration(
+                                                      color: color
+                                                          .withOpacity(0.16),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              8),
+                                                    ),
+                                                    child: Text(
+                                                      blk.typeBadgeLabel,
+                                                      style: TextStyle(
+                                                        color: color,
+                                                        fontSize: 10.5,
+                                                        fontWeight:
+                                                            FontWeight.w800,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                              const SizedBox(width: 6),
-                                              Expanded(
-                                                child: Text(
-                                                  '$exName ($eq)',
+                                              if (blk.notes.isNotEmpty) ...[
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  blk.notes,
                                                   style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 13,
+                                                    color: Colors.white54,
+                                                    fontSize: 11.5,
                                                   ),
                                                 ),
-                                              ),
-                                              Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  horizontal: 8,
-                                                  vertical: 2,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white10,
-                                                  borderRadius:
-                                                      BorderRadius.circular(8),
-                                                ),
-                                                child: Text(
-                                                  '${item.targetSets} series × ${item.targetReps} reps',
-                                                  style: const TextStyle(
-                                                    color: Color(0xFFCCFF00),
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w600,
+                                              ],
+                                              const SizedBox(height: 6),
+                                              ...blk.exercises.map((item) {
+                                                final exName =
+                                                    item.exercise?.name ??
+                                                        'Ejercicio #${item.exerciseId}';
+                                                final eq =
+                                                    item.exercise?.equipment ??
+                                                        '';
+                                                final targetLabel = blk.isCircuit
+                                                    ? item.targetReps
+                                                    : '${item.targetSets} × ${item.targetReps}';
+                                                return Padding(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(vertical: 2.5),
+                                                  child: Row(
+                                                    children: [
+                                                      Icon(
+                                                        blk.isCircuit
+                                                            ? Icons
+                                                                .radio_button_checked_rounded
+                                                            : Icons
+                                                                .bolt_rounded,
+                                                        size: 13,
+                                                        color: color,
+                                                      ),
+                                                      const SizedBox(width: 6),
+                                                      Expanded(
+                                                        child: Text(
+                                                          '$exName${eq.isNotEmpty ? " ($eq)" : ""}',
+                                                          style:
+                                                              const TextStyle(
+                                                            color: Colors.white,
+                                                            fontSize: 12.5,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      Container(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .symmetric(
+                                                          horizontal: 8,
+                                                          vertical: 2,
+                                                        ),
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: Colors.white10,
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(8),
+                                                        ),
+                                                        child: Text(
+                                                          targetLabel,
+                                                          style: TextStyle(
+                                                            color: color,
+                                                            fontSize: 11.5,
+                                                            fontWeight:
+                                                                FontWeight.w700,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
                                                   ),
-                                                ),
-                                              ),
+                                                );
+                                              }),
                                             ],
                                           ),
                                         );
@@ -706,7 +881,7 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
 }
 
 // =============================================================================
-// EDITOR DE RUTINAS SEMANALES (Crear o Modificar Días, Ejercicios, Series y Reps)
+// EDITOR DE RUTINAS SEMANALES CON BLOQUES DE MUSCULACIÓN Y CIRCUITOS
 // =============================================================================
 class RoutineEditorScreen extends StatefulWidget {
   final Routine? existingRoutine;
@@ -729,19 +904,35 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     super.initState();
     final r = widget.existingRoutine;
     _nameCtrl = TextEditingController(
-      text: r?.name ?? 'Mi Rutina de Hipertrofia',
+      text: r?.name ?? 'Mi Rutina Híbrida / Musculación',
     );
     _descCtrl = TextEditingController(
-      text: r?.description ?? 'Planificación semanal personalizada',
+      text: r?.description ??
+          'Combina bloques de fuerza/musculación y circuitos metabólicos',
     );
     _isActive = r?.isActive ?? true;
     _daysPerWeek = r != null && r.days.isNotEmpty ? r.days.length : 4;
 
     if (r != null && r.days.isNotEmpty) {
       _editableDays = r.days.map((d) {
+        final effBlocks = d.effectiveBlocks;
         return _EditableRoutineDay(
           nameCtrl: TextEditingController(text: d.dayName),
-          exercises: List<RoutineExerciseItem>.from(d.exercises),
+          notesCtrl: TextEditingController(text: d.notes),
+          blocks: effBlocks
+              .map(
+                (b) => _EditableRoutineBlock(
+                  name: b.name,
+                  blockType: b.blockType,
+                  durationMinutes: b.durationMinutes,
+                  rounds: b.rounds,
+                  workSeconds: b.workSeconds,
+                  restSeconds: b.restSeconds,
+                  notes: b.notes,
+                  exercises: List<RoutineExerciseItem>.from(b.exercises),
+                ),
+              )
+              .toList(),
         );
       }).toList();
     } else {
@@ -749,10 +940,28 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
         _daysPerWeek,
         (i) => _EditableRoutineDay(
           nameCtrl: TextEditingController(text: 'Día ${i + 1}: Entrenamiento'),
-          exercises: [],
+          notesCtrl: TextEditingController(),
+          blocks: [
+            _EditableRoutineBlock(
+              name: 'Bloque A (Fuerza)',
+              blockType: 'strength',
+              exercises: [],
+            ),
+          ],
         ),
       );
     }
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _descCtrl.dispose();
+    for (final d in _editableDays) {
+      d.nameCtrl.dispose();
+      d.notesCtrl.dispose();
+    }
+    super.dispose();
   }
 
   void _updateDaysCount(int newCount) {
@@ -763,7 +972,14 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
         _editableDays.add(
           _EditableRoutineDay(
             nameCtrl: TextEditingController(text: 'Día $idx: Entrenamiento'),
-            exercises: [],
+            notesCtrl: TextEditingController(),
+            blocks: [
+              _EditableRoutineBlock(
+                name: 'Bloque A (Fuerza)',
+                blockType: 'strength',
+                exercises: [],
+              ),
+            ],
           ),
         );
       }
@@ -773,7 +989,294 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     });
   }
 
-  Future<void> _addExerciseToDay(int dayIndex) async {
+  String _nextBlockLetter(int count) {
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+    if (count < letters.length) return letters[count];
+    return '${count + 1}';
+  }
+
+  Future<void> _showCreateOrEditBlockDialog(
+    int dayIdx, {
+    int? blockIdx,
+    String initialType = 'strength',
+  }) async {
+    final isEditing = blockIdx != null;
+    final existing =
+        isEditing ? _editableDays[dayIdx].blocks[blockIdx] : null;
+
+    String blockType = existing?.blockType ?? initialType;
+    final letter = _nextBlockLetter(_editableDays[dayIdx].blocks.length);
+
+    String defaultNameForType(String t) {
+      switch (t) {
+        case 'emom':
+          return 'Bloque $letter (Circuito EMOM)';
+        case 'amrap':
+          return 'Bloque $letter (Circuito AMRAP)';
+        case 'rounds':
+          return 'Bloque $letter (Circuito por Rondas)';
+        case 'hiit':
+          return 'Bloque $letter (HIIT Intervalos)';
+        case 'strength':
+        default:
+          return 'Bloque $letter (Fuerza / Musculación)';
+      }
+    }
+
+    final nameCtrl = TextEditingController(
+      text: existing?.name ?? defaultNameForType(blockType),
+    );
+    final durationCtrl = TextEditingController(
+      text: (existing?.durationMinutes ??
+              (blockType == 'emom' ? 20 : 15))
+          .toString(),
+    );
+    final roundsCtrl = TextEditingController(
+      text: (existing?.rounds ??
+              (blockType == 'hiit' ? 20 : (blockType == 'rounds' ? 6 : 4)))
+          .toString(),
+    );
+    final workCtrl = TextEditingController(
+      text: (existing?.workSeconds ?? 30).toString(),
+    );
+    final restCtrl = TextEditingController(
+      text: (existing?.restSeconds ?? 30).toString(),
+    );
+    final notesCtrl = TextEditingController(text: existing?.notes ?? '');
+
+    final result = await showDialog<_EditableRoutineBlock>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          backgroundColor: const Color(0xFF161D2B),
+          title: Text(
+            isEditing
+                ? 'Configurar Bloque / Circuito'
+                : (blockType == 'strength'
+                    ? 'Nuevo Bloque de Musculación'
+                    : 'Nuevo Circuito de Ejercicios'),
+          ),
+          content: SizedBox(
+            width: 460,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Tipo de Bloque:',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                      color: Colors.white70,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final opt in const [
+                        ('strength', 'Musculación'),
+                        ('emom', 'EMOM'),
+                        ('amrap', 'AMRAP'),
+                        ('rounds', 'Por Rondas'),
+                        ('hiit', 'HIIT'),
+                      ])
+                        ChoiceChip(
+                          label: Text(opt.$2),
+                          selected: blockType == opt.$1,
+                          selectedColor:
+                              blockTypeColor(opt.$1).withOpacity(0.28),
+                          onSelected: (_) {
+                            setDialogState(() {
+                              final prevDefault = defaultNameForType(blockType);
+                              blockType = opt.$1;
+                              if (!isEditing &&
+                                  (nameCtrl.text.trim().isEmpty ||
+                                      nameCtrl.text == prevDefault)) {
+                                nameCtrl.text = defaultNameForType(blockType);
+                              }
+                            });
+                          },
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: nameCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Nombre del Bloque o Circuito',
+                      hintText: 'Ej: Bloque A (Fuerza) o Bloque C (EMOM 20\')',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (blockType == 'emom') ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: durationCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Duración Total (min)',
+                              hintText: 'Ej: 20 o 40',
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: TextField(
+                            controller: roundsCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Vueltas (opcional)',
+                              hintText: 'Ej: 5 o 8',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'EMOM: Realizas una estación cada minuto en punto hasta completar el tiempo total.',
+                      style: TextStyle(color: Colors.white54, fontSize: 12),
+                    ),
+                  ] else if (blockType == 'amrap') ...[
+                    TextField(
+                      controller: durationCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Tiempo del AMRAP (minutos)',
+                        hintText: 'Ej: 15',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'AMRAP: Completa la mayor cantidad de rondas posibles antes de que el reloj llegue a 0.',
+                      style: TextStyle(color: Colors.white54, fontSize: 12),
+                    ),
+                  ] else if (blockType == 'rounds') ...[
+                    TextField(
+                      controller: roundsCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Cantidad de Rondas',
+                        hintText: 'Ej: 4 o 6',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Por Rondas: Completa la secuencia de ejercicios la cantidad de vueltas indicada.',
+                      style: TextStyle(color: Colors.white54, fontSize: 12),
+                    ),
+                  ] else if (blockType == 'hiit') ...[
+                    TextField(
+                      controller: roundsCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Cantidad de Rondas / Intervalos',
+                        hintText: 'Ej: 20',
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: workCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Trabajo (seg)',
+                              hintText: 'Ej: 30',
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: TextField(
+                            controller: restCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Descanso (seg)',
+                              hintText: 'Ej: 30',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: notesCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Nota o indicación del bloque (Opcional)',
+                      hintText: 'Ej: Ritmo constante Zona 2-3 o descanso 90s',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton.icon(
+              onPressed: () {
+                final cleanName = nameCtrl.text.trim().isEmpty
+                    ? defaultNameForType(blockType)
+                    : nameCtrl.text.trim();
+                Navigator.pop(
+                  ctx,
+                  _EditableRoutineBlock(
+                    name: cleanName,
+                    blockType: blockType,
+                    durationMinutes: (blockType == 'emom' || blockType == 'amrap')
+                        ? (int.tryParse(durationCtrl.text.trim()) ?? 15)
+                            .clamp(1, 180)
+                        : null,
+                    rounds: (blockType == 'rounds' ||
+                            blockType == 'hiit' ||
+                            blockType == 'emom')
+                        ? int.tryParse(roundsCtrl.text.trim())
+                        : null,
+                    workSeconds: blockType == 'hiit'
+                        ? (int.tryParse(workCtrl.text.trim()) ?? 30)
+                            .clamp(5, 600)
+                        : null,
+                    restSeconds: blockType == 'hiit'
+                        ? (int.tryParse(restCtrl.text.trim()) ?? 30)
+                            .clamp(0, 600)
+                        : null,
+                    notes: notesCtrl.text.trim(),
+                    exercises: existing != null
+                        ? List<RoutineExerciseItem>.from(existing.exercises)
+                        : [],
+                  ),
+                );
+              },
+              icon: const Icon(Icons.check),
+              label: Text(isEditing ? 'Guardar Bloque' : 'Agregar'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (result != null) {
+      setState(() {
+        if (isEditing) {
+          _editableDays[dayIdx].blocks[blockIdx] = result;
+        } else {
+          _editableDays[dayIdx].blocks.add(result);
+        }
+      });
+    }
+  }
+
+  Future<void> _addExerciseToBlock(int dayIndex, int blockIndex) async {
     final selectedExercise = await Navigator.push<Exercise>(
       context,
       MaterialPageRoute(
@@ -783,9 +1286,23 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
 
     if (selectedExercise == null || selectedExercise.id == null) return;
 
-    // Solicitar cantidad de series y repeticiones objetivo
-    final setsCtrl = TextEditingController(text: '4');
-    final repsCtrl = TextEditingController(text: '8-12');
+    final blk = _editableDays[dayIndex].blocks[blockIndex];
+    final isCircuit = blk.isCircuit;
+
+    final setsCtrl = TextEditingController(text: isCircuit ? '1' : '3');
+    String defaultCircuitTarget() {
+      if (blk.blockType == 'emom') {
+        return 'Minuto ${blk.exercises.length + 1}';
+      } else if (blk.blockType == 'hiit') {
+        return '${blk.workSeconds ?? 30}" trabajo / ${blk.restSeconds ?? 30}" desc.';
+      }
+      return '15 reps';
+    }
+
+    final repsCtrl = TextEditingController(
+      text: isCircuit ? defaultCircuitTarget() : '8-12',
+    );
+    final notesCtrl = TextEditingController();
 
     final configured = await showDialog<RoutineExerciseItem>(
       context: context,
@@ -801,20 +1318,38 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
               style: const TextStyle(color: Color(0xFFCCFF00), fontSize: 13),
             ),
             const SizedBox(height: 16),
-            TextField(
-              controller: setsCtrl,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Cantidad de Series',
-                hintText: 'Ej: 4',
+            if (!isCircuit) ...[
+              TextField(
+                controller: setsCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Cantidad de Series',
+                  hintText: 'Ej: 3 o 4',
+                ),
               ),
-            ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: repsCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Repeticiones por Serie',
+                  hintText: 'Ej: 6-8, 10, 15, al fallo',
+                ),
+              ),
+            ] else ...[
+              TextField(
+                controller: repsCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Objetivo en el Circuito / Estación',
+                  hintText: 'Ej: Minuto 1, 20 reps, 20 Calorías, 20 metros, 30 seg',
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             TextField(
-              controller: repsCtrl,
+              controller: notesCtrl,
               decoration: const InputDecoration(
-                labelText: 'Repeticiones por Serie',
-                hintText: 'Ej: 8-12, 10, 15, Al fallo',
+                labelText: 'Nota opcional',
+                hintText: 'Ej: Con pesa rusa pesada / alternar con barra',
               ),
             ),
           ],
@@ -826,21 +1361,23 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
           ),
           FilledButton(
             onPressed: () {
-              final sets = int.tryParse(setsCtrl.text.trim()) ?? 4;
+              final sets =
+                  isCircuit ? 1 : (int.tryParse(setsCtrl.text.trim()) ?? 3);
               final reps =
                   repsCtrl.text.trim().isEmpty ? '10' : repsCtrl.text.trim();
               Navigator.pop(
                 ctx,
                 RoutineExerciseItem(
                   exerciseId: selectedExercise.id!,
-                  orderIndex: _editableDays[dayIndex].exercises.length,
+                  orderIndex: blk.exercises.length,
                   targetSets: sets.clamp(1, 20),
                   targetReps: reps,
+                  notes: notesCtrl.text.trim(),
                   exercise: selectedExercise,
                 ),
               );
             },
-            child: const Text('Agregar al Día'),
+            child: const Text('Agregar al Bloque'),
           ),
         ],
       ),
@@ -848,33 +1385,50 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
 
     if (configured != null) {
       setState(() {
-        _editableDays[dayIndex].exercises.add(configured);
+        _editableDays[dayIndex].blocks[blockIndex].exercises.add(configured);
       });
     }
   }
 
-  Future<void> _editSetRepsDialog(int dayIndex, int exIndex) async {
-    final item = _editableDays[dayIndex].exercises[exIndex];
+  Future<void> _editExerciseInBlockDialog(
+      int dayIndex, int blockIndex, int exIndex) async {
+    final blk = _editableDays[dayIndex].blocks[blockIndex];
+    final item = blk.exercises[exIndex];
+    final isCircuit = blk.isCircuit;
+
     final setsCtrl = TextEditingController(text: item.targetSets.toString());
     final repsCtrl = TextEditingController(text: item.targetReps);
+    final notesCtrl = TextEditingController(text: item.notes);
 
     final updated = await showDialog<RoutineExerciseItem>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF161D2B),
-        title: Text(item.exercise?.name ?? 'Editar Series y Repeticiones'),
+        title: Text(item.exercise?.name ?? 'Editar Ejercicio'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (!isCircuit) ...[
+              TextField(
+                controller: setsCtrl,
+                keyboardType: TextInputType.number,
+                decoration:
+                    const InputDecoration(labelText: 'Cantidad de Series'),
+              ),
+              const SizedBox(height: 12),
+            ],
             TextField(
-              controller: setsCtrl,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Cantidad de Series'),
+              controller: repsCtrl,
+              decoration: InputDecoration(
+                labelText: isCircuit
+                    ? 'Objetivo en Circuito (Minuto / Reps / Metros / Cal)'
+                    : 'Repeticiones',
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
-              controller: repsCtrl,
-              decoration: const InputDecoration(labelText: 'Repeticiones'),
+              controller: notesCtrl,
+              decoration: const InputDecoration(labelText: 'Nota (Opcional)'),
             ),
           ],
         ),
@@ -885,13 +1439,19 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
           ),
           FilledButton(
             onPressed: () {
-              final sets = int.tryParse(setsCtrl.text.trim()) ?? item.targetSets;
+              final sets = isCircuit
+                  ? 1
+                  : (int.tryParse(setsCtrl.text.trim()) ?? item.targetSets);
               final reps = repsCtrl.text.trim().isEmpty
                   ? item.targetReps
                   : repsCtrl.text.trim();
               Navigator.pop(
                 ctx,
-                item.copyWith(targetSets: sets.clamp(1, 20), targetReps: reps),
+                item.copyWith(
+                  targetSets: sets.clamp(1, 20),
+                  targetReps: reps,
+                  notes: notesCtrl.text.trim(),
+                ),
               );
             },
             child: const Text('Actualizar'),
@@ -902,7 +1462,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
 
     if (updated != null) {
       setState(() {
-        _editableDays[dayIndex].exercises[exIndex] = updated;
+        _editableDays[dayIndex].blocks[blockIndex].exercises[exIndex] = updated;
       });
     }
   }
@@ -910,7 +1470,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   Future<void> _saveRoutine() async {
     if (_nameCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Por favor ingresa un nombre para la rutina.')),
+        const SnackBar(
+            content: Text('Por favor ingresa un nombre para la rutina.')),
       );
       return;
     }
@@ -918,19 +1479,40 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     final days = <RoutineDay>[];
     for (int i = 0; i < _editableDays.length; i++) {
       final ed = _editableDays[i];
+      final blocks = <RoutineBlock>[];
+      for (int bIdx = 0; bIdx < ed.blocks.length; bIdx++) {
+        final eb = ed.blocks[bIdx];
+        blocks.add(
+          RoutineBlock(
+            orderIndex: bIdx,
+            name: eb.name,
+            blockType: eb.blockType,
+            durationMinutes: eb.durationMinutes,
+            rounds: eb.rounds,
+            workSeconds: eb.workSeconds,
+            restSeconds: eb.restSeconds,
+            notes: eb.notes,
+            exercises: eb.exercises,
+          ),
+        );
+      }
+
       days.add(
         RoutineDay(
           dayNumber: i + 1,
           dayName: ed.nameCtrl.text.trim().isEmpty
               ? 'Día ${i + 1}'
               : ed.nameCtrl.text.trim(),
-          exercises: ed.exercises,
+          notes: ed.notesCtrl.text.trim(),
+          blocks: blocks,
+          exercises: blocks.expand((b) => b.exercises).toList(),
         ),
       );
     }
 
     final routine = Routine(
       id: widget.existingRoutine?.id,
+      userId: widget.existingRoutine?.userId,
       name: _nameCtrl.text.trim(),
       daysPerWeek: days.length,
       description: _descCtrl.text.trim(),
@@ -987,7 +1569,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                     controller: _nameCtrl,
                     decoration: const InputDecoration(
                       labelText: 'Nombre de la Rutina',
-                      hintText: 'Ej: Rutina Hipertrofia 4 Días',
+                      hintText: 'Ej: Rutina Híbrida Fuerza + Circuitos',
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -995,7 +1577,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                     controller: _descCtrl,
                     decoration: const InputDecoration(
                       labelText: 'Descripción u Objetivo (Opcional)',
-                      hintText: 'Ej: Enfoque en fuerza y sobrecarga progresiva',
+                      hintText:
+                          'Ej: Bloques de fuerza + EMOM, AMRAP y HIIT final',
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -1031,11 +1614,11 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Tarjetas de configuración de cada día de la semana
+          // Tarjetas de configuración de cada día de la semana (Bloques + Circuitos)
           ...List.generate(_editableDays.length, (dayIdx) {
             final edDay = _editableDays[dayIdx];
             return Card(
-              margin: const EdgeInsets.only(bottom: 16),
+              margin: const EdgeInsets.only(bottom: 18),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -1058,20 +1641,55 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                             controller: edDay.nameCtrl,
                             decoration: InputDecoration(
                               labelText: 'Nombre del Día ${dayIdx + 1}',
-                              hintText: 'Ej: Día ${dayIdx + 1} - Pecho y Bíceps',
+                              hintText:
+                                  'Ej: Día ${dayIdx + 1}: Tracción y Potencia Cardíaca',
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: edDay.notesCtrl,
+                      decoration: const InputDecoration(
+                        isDense: true,
+                        labelText: 'Nota del día (Opcional)',
+                        hintText:
+                            'Ej: Ritmo constante (Zona 2-3 de cardio) + funcional',
+                        prefixIcon: Icon(Icons.notes_rounded, size: 18),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    // Botones para añadir Bloque de Musculación o Circuito (EMOM/AMRAP/Rondas/HIIT)
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
                         FilledButton.tonalIcon(
-                          onPressed: () => _addExerciseToDay(dayIdx),
-                          icon: const Icon(Icons.add, size: 18),
-                          label: const Text('Agregar Ejercicio'),
+                          onPressed: () => _showCreateOrEditBlockDialog(
+                            dayIdx,
+                            initialType: 'strength',
+                          ),
+                          icon: const Icon(Icons.fitness_center_rounded,
+                              size: 17),
+                          label: const Text('+ Bloque Musculación'),
+                        ),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF00E5FF),
+                            side: const BorderSide(color: Color(0xFF00E5FF)),
+                          ),
+                          onPressed: () => _showCreateOrEditBlockDialog(
+                            dayIdx,
+                            initialType: 'emom',
+                          ),
+                          icon: const Icon(Icons.timer_rounded, size: 17),
+                          label: const Text('+ Circuito (EMOM / AMRAP / HIIT)'),
                         ),
                       ],
                     ),
                     const SizedBox(height: 14),
-                    if (edDay.exercises.isEmpty)
+                    if (edDay.blocks.isEmpty)
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
@@ -1081,105 +1699,256 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                           border: Border.all(color: Colors.white12),
                         ),
                         child: const Text(
-                          'Aún no has agregado ejercicios a este día. Pulsa "Agregar Ejercicio" para elegir barras, mancuernas, poleas o máquinas.',
+                          'Agrega un Bloque de Musculación o un Circuito (EMOM, AMRAP, Rondas, HIIT) para organizar este día.',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: Colors.white54, fontSize: 13),
                         ),
                       )
                     else
-                      ...List.generate(edDay.exercises.length, (exIdx) {
-                        final item = edDay.exercises[exIdx];
-                        final ex = item.exercise;
+                      ...List.generate(edDay.blocks.length, (blockIdx) {
+                        final blk = edDay.blocks[blockIdx];
+                        final color = blockTypeColor(blk.blockType);
+                        final tempModel = RoutineBlock(
+                          name: blk.name,
+                          blockType: blk.blockType,
+                          durationMinutes: blk.durationMinutes,
+                          rounds: blk.rounds,
+                          workSeconds: blk.workSeconds,
+                          restSeconds: blk.restSeconds,
+                        );
+
                         return Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: const Color(0xFF111622),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF253047)),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: color.withOpacity(0.45),
+                              width: 1.2,
+                            ),
                           ),
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                '${exIdx + 1}.',
-                                style: const TextStyle(
-                                  color: Color(0xFF00E5FF),
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      ex?.name ?? 'Ejercicio',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    Text(
-                                      '${ex?.equipment ?? ""} • ${ex?.muscleGroup ?? ""}',
-                                      style: const TextStyle(
-                                        color: Colors.white60,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              InkWell(
-                                onTap: () => _editSetRepsDialog(dayIdx, exIdx),
-                                borderRadius: BorderRadius.circular(8),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
+                              Row(
+                                children: [
+                                  Icon(
+                                    blockTypeIcon(blk.blockType),
+                                    color: color,
+                                    size: 18,
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFCCFF00)
-                                        .withOpacity(0.15),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: const Color(0xFFCCFF00)
-                                          .withOpacity(0.5),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        '${item.targetSets} series × ${item.targetReps}',
-                                        style: const TextStyle(
-                                          color: Color(0xFFCCFF00),
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 12.5,
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          blk.name,
+                                          style: TextStyle(
+                                            color: color,
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 14.5,
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      const Icon(
-                                        Icons.edit,
-                                        size: 13,
-                                        color: Color(0xFFCCFF00),
-                                      ),
-                                    ],
+                                        Text(
+                                          tempModel.typeBadgeLabel,
+                                          style: const TextStyle(
+                                            color: Colors.white60,
+                                            fontSize: 11.5,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Editar configuración del bloque',
+                                    visualDensity: VisualDensity.compact,
+                                    icon: const Icon(Icons.tune_rounded,
+                                        size: 19, color: Colors.white70),
+                                    onPressed: () =>
+                                        _showCreateOrEditBlockDialog(
+                                      dayIdx,
+                                      blockIdx: blockIdx,
+                                    ),
+                                  ),
+                                  if (blockIdx > 0)
+                                    IconButton(
+                                      tooltip: 'Subir bloque',
+                                      visualDensity: VisualDensity.compact,
+                                      icon: const Icon(Icons.arrow_upward,
+                                          size: 18, color: Colors.white54),
+                                      onPressed: () {
+                                        setState(() {
+                                          final moved = edDay.blocks
+                                              .removeAt(blockIdx);
+                                          edDay.blocks
+                                              .insert(blockIdx - 1, moved);
+                                        });
+                                      },
+                                    ),
+                                  IconButton(
+                                    tooltip: 'Eliminar bloque',
+                                    visualDensity: VisualDensity.compact,
+                                    icon: const Icon(Icons.delete_outline,
+                                        size: 19, color: Colors.redAccent),
+                                    onPressed: () {
+                                      setState(() {
+                                        edDay.blocks.removeAt(blockIdx);
+                                      });
+                                    },
+                                  ),
+                                ],
+                              ),
+                              if (blk.notes.isNotEmpty) ...[
+                                const SizedBox(height: 4),
+                                Text(
+                                  blk.notes,
+                                  style: const TextStyle(
+                                    color: Colors.white54,
+                                    fontSize: 12,
                                   ),
                                 ),
-                              ),
-                              IconButton(
-                                tooltip: 'Quitar ejercicio',
-                                icon: const Icon(
-                                  Icons.remove_circle_outline,
-                                  color: Colors.redAccent,
-                                  size: 20,
+                              ],
+                              const SizedBox(height: 10),
+                              if (blk.exercises.isEmpty)
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 6),
+                                  child: Text(
+                                    'Sin ejercicios aún en este bloque.',
+                                    style: TextStyle(
+                                      color: Colors.white38,
+                                      fontSize: 12.5,
+                                    ),
+                                  ),
+                                )
+                              else
+                                ...List.generate(blk.exercises.length, (exIdx) {
+                                  final item = blk.exercises[exIdx];
+                                  final ex = item.exercise;
+                                  final pillText = blk.isCircuit
+                                      ? item.targetReps
+                                      : '${item.targetSets} series × ${item.targetReps}';
+                                  return Container(
+                                    margin: const EdgeInsets.only(bottom: 7),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF172032),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                          color: const Color(0xFF253047)),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Text(
+                                          '${exIdx + 1}.',
+                                          style: TextStyle(
+                                            color: color,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                ex?.name ?? 'Ejercicio',
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.white,
+                                                  fontSize: 13.5,
+                                                ),
+                                              ),
+                                              Text(
+                                                '${ex?.equipment ?? ""} • ${ex?.muscleGroup ?? ""}${item.notes.isNotEmpty ? " • ${item.notes}" : ""}',
+                                                style: const TextStyle(
+                                                  color: Colors.white60,
+                                                  fontSize: 11.5,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        InkWell(
+                                          onTap: () =>
+                                              _editExerciseInBlockDialog(
+                                                  dayIdx, blockIdx, exIdx),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 9,
+                                              vertical: 5,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: color.withOpacity(0.15),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                              border: Border.all(
+                                                color: color.withOpacity(0.5),
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  pillText,
+                                                  style: TextStyle(
+                                                    color: color,
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Icon(
+                                                  Icons.edit,
+                                                  size: 12,
+                                                  color: color,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        IconButton(
+                                          tooltip: 'Quitar ejercicio',
+                                          visualDensity: VisualDensity.compact,
+                                          icon: const Icon(
+                                            Icons.remove_circle_outline,
+                                            color: Colors.redAccent,
+                                            size: 19,
+                                          ),
+                                          onPressed: () {
+                                            setState(() {
+                                              blk.exercises.removeAt(exIdx);
+                                            });
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }),
+                              const SizedBox(height: 6),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton.icon(
+                                  onPressed: () =>
+                                      _addExerciseToBlock(dayIdx, blockIdx),
+                                  icon: Icon(Icons.add_circle_outline,
+                                      size: 17, color: color),
+                                  label: Text(
+                                    blk.isCircuit
+                                        ? 'Añadir Estación / Ejercicio'
+                                        : 'Añadir Ejercicio al Bloque',
+                                    style: TextStyle(
+                                      color: color,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
-                                onPressed: () {
-                                  setState(() {
-                                    edDay.exercises.removeAt(exIdx);
-                                  });
-                                },
                               ),
                             ],
                           ),
@@ -1199,10 +1968,36 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
 
 class _EditableRoutineDay {
   final TextEditingController nameCtrl;
-  final List<RoutineExerciseItem> exercises;
+  final TextEditingController notesCtrl;
+  final List<_EditableRoutineBlock> blocks;
 
   _EditableRoutineDay({
     required this.nameCtrl,
+    required this.notesCtrl,
+    required this.blocks,
+  });
+}
+
+class _EditableRoutineBlock {
+  final String name;
+  final String blockType;
+  final int? durationMinutes;
+  final int? rounds;
+  final int? workSeconds;
+  final int? restSeconds;
+  final String notes;
+  final List<RoutineExerciseItem> exercises;
+
+  _EditableRoutineBlock({
+    required this.name,
+    required this.blockType,
+    this.durationMinutes,
+    this.rounds,
+    this.workSeconds,
+    this.restSeconds,
+    this.notes = '',
     required this.exercises,
   });
+
+  bool get isCircuit => blockType != 'strength';
 }

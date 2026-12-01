@@ -768,6 +768,12 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
               )
             else
               ...activeRoutine.days.map((day) {
+                final blocks = day.effectiveBlocks;
+                final allExs = day.allExercises;
+                final circuitBadges = blocks
+                    .where((b) => b.isCircuit)
+                    .map((b) => b.typeBadgeLabel)
+                    .toList();
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
                   child: ListTile(
@@ -793,16 +799,68 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
                     ),
                     subtitle: Padding(
                       padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        day.exercises.isEmpty
-                            ? 'Sin ejercicios asignados'
-                            : '${day.exercises.length} ejercicios: ${day.exercises.map((e) => e.exercise?.name ?? "").join(" • ")}',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white60,
-                          fontSize: 12.5,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (circuitBadges.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Wrap(
+                                spacing: 6,
+                                runSpacing: 4,
+                                children: [
+                                  if (day.strengthBlocksCount > 0)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 7, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFCCFF00)
+                                            .withOpacity(0.15),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        '${day.strengthBlocksCount} Bloques Fuerza',
+                                        style: const TextStyle(
+                                          color: Color(0xFFCCFF00),
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ...circuitBadges.map(
+                                    (b) => Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 7, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF00E5FF)
+                                            .withOpacity(0.15),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        b,
+                                        style: const TextStyle(
+                                          color: Color(0xFF00E5FF),
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          Text(
+                            allExs.isEmpty
+                                ? 'Sin ejercicios asignados'
+                                : '${allExs.length} ejercicios: ${allExs.map((e) => e.exercise?.name ?? "").join(" • ")}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white60,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     trailing: FilledButton.icon(
@@ -823,7 +881,7 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
                         }
                       },
                       icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                      label: const Text('Registrar Pesos'),
+                      label: const Text('Entrenar'),
                     ),
                   ),
                 );

@@ -696,6 +696,22 @@ class _MuscleActivationResolver {
       } else {
         primary.add('calves');
       }
+    } else if (mg.contains('cardio') || mg.contains('funcional')) {
+      if (name.contains('remo') || name.contains('skierg') || name.contains('tirón')) {
+        primary.addAll(['lats', 'upper_back', 'quads']);
+      } else if (name.contains('granjero')) {
+        primary.addAll(['traps', 'forearms', 'abs']);
+      } else if (name.contains('escalador') || name.contains('mercenario')) {
+        primary.addAll(['abs', 'obliques', 'delt_front']);
+      } else if (name.contains('battle rope')) {
+        primary.addAll(['delt_front', 'delt_side', 'forearms', 'abs']);
+      } else if (name.contains('bici') || name.contains('sprint') || name.contains('empuje de trineo')) {
+        primary.addAll(['quads', 'glutes', 'calves']);
+      } else if (name.contains('clean') || name.contains('snatch') || name.contains('sumo')) {
+        primary.addAll(['glutes', 'hamstrings', 'traps', 'quads']);
+      } else {
+        primary.addAll(['quads', 'glutes', 'delt_front', 'abs']);
+      }
     }
 
     void matchSecondary(String text) {

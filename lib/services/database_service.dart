@@ -45,16 +45,67 @@ class DatabaseService {
 
     final db = await openDatabase(
       dbPath,
-      version: 4,
+      version: 5,
       onCreate: _onCreate,
       onUpgrade: (db, oldV, newV) async {
         await _ensureMultiUserSchema(db);
+        await _ensureBlocksAndCircuitsSchema(db);
         await _syncCatalogExercises(db);
       },
     );
     await _ensureMultiUserSchema(db);
+    await _ensureBlocksAndCircuitsSchema(db);
     await _syncCatalogExercises(db);
     return db;
+  }
+
+  Future<void> _ensureBlocksAndCircuitsSchema(Database db) async {
+    Future<bool> hasColumn(String table, String column) async {
+      final info = await db.rawQuery('PRAGMA table_info($table)');
+      return info.any((row) =>
+          (row['name'] as String?)?.toLowerCase() == column.toLowerCase());
+    }
+
+    if (!await hasColumn('routine_days', 'day_notes')) {
+      await db.execute(
+          "ALTER TABLE routine_days ADD COLUMN day_notes TEXT DEFAULT ''");
+    }
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS routine_blocks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        routine_day_id INTEGER NOT NULL,
+        order_index INTEGER NOT NULL DEFAULT 0,
+        name TEXT NOT NULL,
+        block_type TEXT NOT NULL DEFAULT 'strength',
+        duration_minutes INTEGER,
+        rounds INTEGER,
+        work_seconds INTEGER,
+        rest_seconds INTEGER,
+        notes TEXT,
+        FOREIGN KEY (routine_day_id) REFERENCES routine_days (id) ON DELETE CASCADE
+      )
+    ''');
+
+    if (!await hasColumn('routine_exercises', 'block_id')) {
+      await db.execute(
+          'ALTER TABLE routine_exercises ADD COLUMN block_id INTEGER');
+    }
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS workout_circuit_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_id INTEGER NOT NULL,
+        block_name TEXT NOT NULL,
+        block_type TEXT NOT NULL,
+        target_summary TEXT,
+        result_value TEXT NOT NULL,
+        duration_seconds INTEGER NOT NULL DEFAULT 0,
+        notes TEXT,
+        logged_at TEXT NOT NULL,
+        FOREIGN KEY (session_id) REFERENCES workout_sessions (id) ON DELETE CASCADE
+      )
+    ''');
   }
 
   Future<void> _ensureMultiUserSchema(Database db) async {
@@ -193,7 +244,24 @@ class DatabaseService {
         routine_id INTEGER NOT NULL,
         day_number INTEGER NOT NULL,
         day_name TEXT NOT NULL,
+        day_notes TEXT DEFAULT '',
         FOREIGN KEY (routine_id) REFERENCES routines (id) ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE routine_blocks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        routine_day_id INTEGER NOT NULL,
+        order_index INTEGER NOT NULL DEFAULT 0,
+        name TEXT NOT NULL,
+        block_type TEXT NOT NULL DEFAULT 'strength',
+        duration_minutes INTEGER,
+        rounds INTEGER,
+        work_seconds INTEGER,
+        rest_seconds INTEGER,
+        notes TEXT,
+        FOREIGN KEY (routine_day_id) REFERENCES routine_days (id) ON DELETE CASCADE
       )
     ''');
 
@@ -201,12 +269,14 @@ class DatabaseService {
       CREATE TABLE routine_exercises (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         routine_day_id INTEGER NOT NULL,
+        block_id INTEGER,
         exercise_id INTEGER NOT NULL,
         order_index INTEGER NOT NULL DEFAULT 0,
         target_sets INTEGER NOT NULL DEFAULT 4,
         target_reps TEXT NOT NULL DEFAULT '8-12',
         notes TEXT,
         FOREIGN KEY (routine_day_id) REFERENCES routine_days (id) ON DELETE CASCADE,
+        FOREIGN KEY (block_id) REFERENCES routine_blocks (id) ON DELETE CASCADE,
         FOREIGN KEY (exercise_id) REFERENCES exercises (id) ON DELETE CASCADE
       )
     ''');
@@ -237,6 +307,21 @@ class DatabaseService {
         logged_at TEXT NOT NULL,
         FOREIGN KEY (session_id) REFERENCES workout_sessions (id) ON DELETE CASCADE,
         FOREIGN KEY (exercise_id) REFERENCES exercises (id) ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE workout_circuit_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_id INTEGER NOT NULL,
+        block_name TEXT NOT NULL,
+        block_type TEXT NOT NULL,
+        target_summary TEXT,
+        result_value TEXT NOT NULL,
+        duration_seconds INTEGER NOT NULL DEFAULT 0,
+        notes TEXT,
+        logged_at TEXT NOT NULL,
+        FOREIGN KEY (session_id) REFERENCES workout_sessions (id) ON DELETE CASCADE
       )
     ''');
 
@@ -662,6 +747,11 @@ class DatabaseService {
             where: 'routine_day_id = ?',
             whereArgs: [od['id']],
           );
+          await txn.delete(
+            'routine_blocks',
+            where: 'routine_day_id = ?',
+            whereArgs: [od['id']],
+          );
         }
         await txn.delete('routine_days', where: 'routine_id = ?', whereArgs: [rId]);
       }
@@ -676,6 +766,11 @@ class DatabaseService {
       for (final s in userSessions) {
         await txn.delete(
           'workout_set_logs',
+          where: 'session_id = ?',
+          whereArgs: [s['id']],
+        );
+        await txn.delete(
+          'workout_circuit_logs',
           where: 'session_id = ?',
           whereArgs: [s['id']],
         );
@@ -814,13 +909,35 @@ class DatabaseService {
 
       for (final dJson in rawDays) {
         final dMap = Map<String, dynamic>.from(dJson as Map);
+        final rawBlocks = (dMap['blocks'] as List<dynamic>?) ?? [];
+        final List<RoutineBlock> blocks = [];
+
+        for (final bJson in rawBlocks) {
+          final bMap = Map<String, dynamic>.from(bJson as Map);
+          final rawBItems = (bMap['exercises'] as List<dynamic>?) ?? [];
+          final bItems = rawBItems.map((iJson) {
+            final iMap = Map<String, dynamic>.from(iJson as Map);
+            final exId = iMap['exercise_id'] as int;
+            return RoutineExerciseItem.fromMap(iMap,
+                exercise: exerciseMap[exId]);
+          }).toList();
+          blocks.add(RoutineBlock.fromMap(bMap, exercises: bItems));
+        }
+
         final rawItems = (dMap['exercises'] as List<dynamic>?) ?? [];
         final items = rawItems.map((iJson) {
           final iMap = Map<String, dynamic>.from(iJson as Map);
           final exId = iMap['exercise_id'] as int;
           return RoutineExerciseItem.fromMap(iMap, exercise: exerciseMap[exId]);
         }).toList();
-        days.add(RoutineDay.fromMap(dMap, exercises: items));
+
+        days.add(RoutineDay.fromMap(
+          dMap,
+          blocks: blocks,
+          exercises: blocks.isNotEmpty
+              ? blocks.expand((b) => b.exercises).toList()
+              : items,
+        ));
       }
       routines.add(Routine.fromMap(rMap, days: days));
     }
@@ -865,19 +982,52 @@ class DatabaseService {
       final List<RoutineDay> days = [];
       for (final dMap in dayRows) {
         final int dayId = dMap['id'] as int;
+        final blockRows = await db.query(
+          'routine_blocks',
+          where: 'routine_day_id = ?',
+          whereArgs: [dayId],
+          orderBy: 'order_index ASC, id ASC',
+        );
         final itemRows = await db.query(
           'routine_exercises',
           where: 'routine_day_id = ?',
           whereArgs: [dayId],
-          orderBy: 'order_index ASC',
+          orderBy: 'order_index ASC, id ASC',
         );
 
-        final items = itemRows.map((iMap) {
+        final allItems = itemRows.map((iMap) {
           final exId = iMap['exercise_id'] as int;
           return RoutineExerciseItem.fromMap(iMap, exercise: exerciseMap[exId]);
         }).toList();
 
-        days.add(RoutineDay.fromMap(dMap, exercises: items));
+        final List<RoutineBlock> blocks = [];
+        if (blockRows.isNotEmpty) {
+          for (final bMap in blockRows) {
+            final int bId = bMap['id'] as int;
+            final bItems =
+                allItems.where((it) => it.blockId == bId).toList();
+            blocks.add(RoutineBlock.fromMap(bMap, exercises: bItems));
+          }
+          final orphanItems =
+              allItems.where((it) => it.blockId == null).toList();
+          if (orphanItems.isNotEmpty) {
+            blocks.add(
+              RoutineBlock(
+                routineDayId: dayId,
+                orderIndex: blocks.length,
+                name: 'Bloque de Musculación',
+                blockType: 'strength',
+                exercises: orphanItems,
+              ),
+            );
+          }
+        }
+
+        days.add(RoutineDay.fromMap(
+          dMap,
+          blocks: blocks,
+          exercises: allItems,
+        ));
       }
 
       routines.add(Routine.fromMap(rMap, days: days));
@@ -905,10 +1055,31 @@ class DatabaseService {
         daysPerWeek: routine.days.length,
         isActive: makeActive,
         days: List.generate(routine.days.length, (i) {
-          return routine.days[i].copyWith(
-            id: routineId * 100 + i + 1,
+          final d = routine.days[i];
+          final dayId = routineId * 100 + i + 1;
+          final effBlocks = d.effectiveBlocks;
+          final mappedBlocks = List.generate(effBlocks.length, (bIdx) {
+            final blk = effBlocks[bIdx];
+            final bId = dayId * 100 + bIdx + 1;
+            return blk.copyWith(
+              id: bId,
+              routineDayId: dayId,
+              orderIndex: bIdx,
+              exercises: List.generate(blk.exercises.length, (eIdx) {
+                return blk.exercises[eIdx].copyWith(
+                  routineDayId: dayId,
+                  blockId: bId,
+                  orderIndex: eIdx,
+                );
+              }),
+            );
+          });
+          return d.copyWith(
+            id: dayId,
             routineId: routineId,
             dayNumber: i + 1,
+            blocks: mappedBlocks,
+            exercises: mappedBlocks.expand((b) => b.exercises).toList(),
           );
         }),
       );
@@ -985,6 +1156,11 @@ class DatabaseService {
             where: 'routine_day_id = ?',
             whereArgs: [od['id']],
           );
+          await txn.delete(
+            'routine_blocks',
+            where: 'routine_day_id = ?',
+            whereArgs: [od['id']],
+          );
         }
         await txn.delete('routine_days',
             where: 'routine_id = ?', whereArgs: [routineId]);
@@ -996,18 +1172,36 @@ class DatabaseService {
           'routine_id': routineId,
           'day_number': i + 1,
           'day_name': day.dayName,
+          'day_notes': day.notes,
         });
 
-        for (int j = 0; j < day.exercises.length; j++) {
-          final item = day.exercises[j];
-          await txn.insert('routine_exercises', {
+        final effBlocks = day.effectiveBlocks;
+        for (int bIdx = 0; bIdx < effBlocks.length; bIdx++) {
+          final blk = effBlocks[bIdx];
+          final blockId = await txn.insert('routine_blocks', {
             'routine_day_id': dayId,
-            'exercise_id': item.exerciseId,
-            'order_index': j,
-            'target_sets': item.targetSets,
-            'target_reps': item.targetReps,
-            'notes': item.notes,
+            'order_index': bIdx,
+            'name': blk.name,
+            'block_type': blk.blockType,
+            'duration_minutes': blk.durationMinutes,
+            'rounds': blk.rounds,
+            'work_seconds': blk.workSeconds,
+            'rest_seconds': blk.restSeconds,
+            'notes': blk.notes,
           });
+
+          for (int j = 0; j < blk.exercises.length; j++) {
+            final item = blk.exercises[j];
+            await txn.insert('routine_exercises', {
+              'routine_day_id': dayId,
+              'block_id': blockId,
+              'exercise_id': item.exerciseId,
+              'order_index': j,
+              'target_sets': item.targetSets,
+              'target_reps': item.targetReps,
+              'notes': item.notes,
+            });
+          }
         }
       }
 
@@ -1033,15 +1227,30 @@ class DatabaseService {
             (d) => RoutineDay(
               dayNumber: d.dayNumber,
               dayName: d.dayName,
-              exercises: d.exercises
+              notes: d.notes,
+              blocks: d.effectiveBlocks
                   .map(
-                    (e) => RoutineExerciseItem(
-                      exerciseId: e.exerciseId,
-                      orderIndex: e.orderIndex,
-                      targetSets: e.targetSets,
-                      targetReps: e.targetReps,
-                      notes: e.notes,
-                      exercise: e.exercise,
+                    (b) => RoutineBlock(
+                      orderIndex: b.orderIndex,
+                      name: b.name,
+                      blockType: b.blockType,
+                      durationMinutes: b.durationMinutes,
+                      rounds: b.rounds,
+                      workSeconds: b.workSeconds,
+                      restSeconds: b.restSeconds,
+                      notes: b.notes,
+                      exercises: b.exercises
+                          .map(
+                            (e) => RoutineExerciseItem(
+                              exerciseId: e.exerciseId,
+                              orderIndex: e.orderIndex,
+                              targetSets: e.targetSets,
+                              targetReps: e.targetReps,
+                              notes: e.notes,
+                              exercise: e.exercise,
+                            ),
+                          )
+                          .toList(),
                     ),
                   )
                   .toList(),
@@ -1058,7 +1267,13 @@ class DatabaseService {
       final map = r.toMap();
       map['days'] = r.days.map((d) {
         final dMap = d.toMap();
-        dMap['exercises'] = d.exercises.map((e) => e.toMap()).toList();
+        final effBlocks = d.effectiveBlocks;
+        dMap['blocks'] = effBlocks.map((b) {
+          final bMap = b.toMap();
+          bMap['exercises'] = b.exercises.map((e) => e.toMap()).toList();
+          return bMap;
+        }).toList();
+        dMap['exercises'] = d.allExercises.map((e) => e.toMap()).toList();
         return dMap;
       }).toList();
       return map;
@@ -1121,6 +1336,11 @@ class DatabaseService {
           where: 'routine_day_id = ?',
           whereArgs: [od['id']],
         );
+        await txn.delete(
+          'routine_blocks',
+          where: 'routine_day_id = ?',
+          whereArgs: [od['id']],
+        );
       }
       await txn.delete('routine_days',
           where: 'routine_id = ?', whereArgs: [routineId]);
@@ -1138,44 +1358,102 @@ class DatabaseService {
       for (final e in allExercises) e.name.toLowerCase(): e,
     };
 
+    Exercise? findExercise(String rawName) {
+      final exName = rawName.toLowerCase();
+      return byName[exName] ??
+          allExercises.cast<Exercise?>().firstWhere(
+                (e) => e != null && e.name.toLowerCase().contains(exName),
+                orElse: () => allExercises.cast<Exercise?>().firstWhere(
+                      (e) =>
+                          e != null &&
+                          e.name.toLowerCase().contains(exName.split(' ').first),
+                      orElse: () => allExercises.first,
+                    ),
+              );
+    }
+
     final List<RoutineDay> days = [];
     final List<dynamic> rawDays = template['days'] as List<dynamic>;
 
     for (final rawDay in rawDays) {
       final int dayNum = rawDay['day_number'] as int;
       final String dayName = rawDay['day_name'] as String;
-      final List<dynamic> rawExs = rawDay['exercises'] as List<dynamic>;
+      final String dayNotes = (rawDay['day_notes'] as String?) ?? '';
 
-      final List<RoutineExerciseItem> items = [];
-      for (int i = 0; i < rawExs.length; i++) {
-        final rawEx = rawExs[i];
-        final String exName = (rawEx['name'] as String).toLowerCase();
-        final Exercise? matched = byName[exName] ??
-            allExercises.cast<Exercise?>().firstWhere(
-                  (e) =>
-                      e != null &&
-                      e.name.toLowerCase().contains(exName.split(' ').first),
-                  orElse: () => allExercises.first,
-                );
+      final List<RoutineBlock> blocks = [];
 
-        if (matched != null && matched.id != null) {
-          items.add(
-            RoutineExerciseItem(
-              exerciseId: matched.id!,
-              orderIndex: i,
-              targetSets: rawEx['sets'] as int,
-              targetReps: rawEx['reps'] as String,
-              exercise: matched,
+      if (rawDay['blocks'] != null) {
+        final List<dynamic> rawBlocks = rawDay['blocks'] as List<dynamic>;
+        for (int bIdx = 0; bIdx < rawBlocks.length; bIdx++) {
+          final rb = rawBlocks[bIdx] as Map<String, dynamic>;
+          final List<dynamic> rawExs = (rb['exercises'] as List<dynamic>?) ?? [];
+          final List<RoutineExerciseItem> items = [];
+          for (int i = 0; i < rawExs.length; i++) {
+            final rawEx = rawExs[i] as Map<String, dynamic>;
+            final matched = findExercise(rawEx['name'] as String);
+            if (matched != null && matched.id != null) {
+              items.add(
+                RoutineExerciseItem(
+                  exerciseId: matched.id!,
+                  orderIndex: i,
+                  targetSets: (rawEx['sets'] as int?) ?? 1,
+                  targetReps: (rawEx['reps'] as String?) ?? '10',
+                  notes: (rawEx['notes'] as String?) ?? '',
+                  exercise: matched,
+                ),
+              );
+            }
+          }
+          blocks.add(
+            RoutineBlock(
+              orderIndex: bIdx,
+              name: rb['name'] as String,
+              blockType: (rb['block_type'] as String?) ?? 'strength',
+              durationMinutes: rb['duration_minutes'] as int?,
+              rounds: rb['rounds'] as int?,
+              workSeconds: rb['work_seconds'] as int?,
+              restSeconds: rb['rest_seconds'] as int?,
+              notes: (rb['notes'] as String?) ?? '',
+              exercises: items,
             ),
           );
         }
+      } else {
+        final List<dynamic> rawExs = (rawDay['exercises'] as List<dynamic>?) ?? [];
+        final List<RoutineExerciseItem> items = [];
+        for (int i = 0; i < rawExs.length; i++) {
+          final rawEx = rawExs[i] as Map<String, dynamic>;
+          final matched = findExercise(rawEx['name'] as String);
+          if (matched != null && matched.id != null) {
+            items.add(
+              RoutineExerciseItem(
+                exerciseId: matched.id!,
+                orderIndex: i,
+                targetSets: (rawEx['sets'] as int?) ?? 4,
+                targetReps: (rawEx['reps'] as String?) ?? '10',
+                notes: (rawEx['notes'] as String?) ?? '',
+                exercise: matched,
+              ),
+            );
+          }
+        }
+        blocks.add(
+          RoutineBlock(
+            orderIndex: 0,
+            name: 'Bloque Principal (Musculación)',
+            blockType: 'strength',
+            exercises: items,
+          ),
+        );
       }
 
       days.add(
         RoutineDay(
           dayNumber: dayNum,
           dayName: dayName,
-          exercises: items,
+          notes: dayNotes,
+          blocks: blocks,
+          exercises: blocks.expand((b) => b.exercises).toList(),
         ),
       );
     }
@@ -1287,7 +1565,16 @@ class DatabaseService {
       final logs = rawLogs
           .map((l) => WorkoutSetLog.fromMap(Map<String, dynamic>.from(l as Map)))
           .toList();
-      list.add(WorkoutSession.fromMap(sMap, setLogs: logs));
+      final rawCircuitLogs = (sMap['circuit_logs'] as List<dynamic>?) ?? [];
+      final circuitLogs = rawCircuitLogs
+          .map((c) =>
+              WorkoutCircuitLog.fromMap(Map<String, dynamic>.from(c as Map)))
+          .toList();
+      list.add(WorkoutSession.fromMap(
+        sMap,
+        setLogs: logs,
+        circuitLogs: circuitLogs,
+      ));
     }
     return list;
   }
@@ -1333,6 +1620,21 @@ class DatabaseService {
             loggedAt: l.loggedAt,
           );
         }).toList(),
+        circuitLogs: session.circuitLogs
+            .asMap()
+            .entries
+            .map((e) => WorkoutCircuitLog(
+                  id: nextId * 100 + e.key + 1,
+                  sessionId: nextId,
+                  blockName: e.value.blockName,
+                  blockType: e.value.blockType,
+                  targetSummary: e.value.targetSummary,
+                  resultValue: e.value.resultValue,
+                  durationSeconds: e.value.durationSeconds,
+                  notes: e.value.notes,
+                  loggedAt: e.value.loggedAt,
+                ))
+            .toList(),
       );
 
       existing.insert(0, savedSession);
@@ -1355,6 +1657,18 @@ class DatabaseService {
           'logged_at': log.loggedAt,
         });
       }
+      for (final cLog in session.circuitLogs) {
+        await txn.insert('workout_circuit_logs', {
+          'session_id': sessionId,
+          'block_name': cLog.blockName,
+          'block_type': cLog.blockType,
+          'target_summary': cLog.targetSummary,
+          'result_value': cLog.resultValue,
+          'duration_seconds': cLog.durationSeconds,
+          'notes': cLog.notes,
+          'logged_at': cLog.loggedAt,
+        });
+      }
       return sessionId;
     });
   }
@@ -1369,6 +1683,7 @@ class DatabaseService {
         lMap['equipment'] = l.equipment;
         return lMap;
       }).toList();
+      map['circuit_logs'] = s.circuitLogs.map((c) => c.toMap()).toList();
       return map;
     }).toList();
     await prefs.setString('ip_sessions_v1', jsonEncode(serialized));
@@ -1409,7 +1724,19 @@ class DatabaseService {
       ''', [sId]);
 
       final logs = logRows.map((l) => WorkoutSetLog.fromMap(l)).toList();
-      sessions.add(WorkoutSession.fromMap(sMap, setLogs: logs));
+      final circuitRows = await db.query(
+        'workout_circuit_logs',
+        where: 'session_id = ?',
+        whereArgs: [sId],
+        orderBy: 'id ASC',
+      );
+      final circuitLogs =
+          circuitRows.map((c) => WorkoutCircuitLog.fromMap(c)).toList();
+      sessions.add(WorkoutSession.fromMap(
+        sMap,
+        setLogs: logs,
+        circuitLogs: circuitLogs,
+      ));
     }
     return sessions;
   }
@@ -1480,6 +1807,8 @@ class DatabaseService {
 
     await db.transaction((txn) async {
       await txn.delete('workout_set_logs',
+          where: 'session_id = ?', whereArgs: [sessionId]);
+      await txn.delete('workout_circuit_logs',
           where: 'session_id = ?', whereArgs: [sessionId]);
       await txn.delete('workout_sessions',
           where: 'id = ?', whereArgs: [sessionId]);

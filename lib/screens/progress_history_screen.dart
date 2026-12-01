@@ -330,7 +330,7 @@ class _ProgressHistoryScreenState extends State<ProgressHistoryScreen> {
                           ),
                         ),
                         subtitle: Text(
-                          '${session.routineName} • ${_formatDate(session.sessionDate)} • ${session.setLogs.length} series',
+                          '${session.routineName} • ${_formatDate(session.sessionDate)} • ${session.setLogs.length} series${session.circuitLogs.isNotEmpty ? " • ${session.circuitLogs.length} circuito(s)" : ""}',
                           style: const TextStyle(
                             color: Colors.white60,
                             fontSize: 12.5,
@@ -348,54 +348,113 @@ class _ProgressHistoryScreenState extends State<ProgressHistoryScreen> {
                             }
                           },
                         ),
-                        children: groupedByExercise.entries.map((entry) {
-                          return Container(
-                            margin: const EdgeInsets.only(top: 8),
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF101520),
-                              borderRadius: BorderRadius.circular(10),
-                              border:
-                                  Border.all(color: const Color(0xFF232F46)),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  entry.key,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF00E5FF),
-                                    fontSize: 13.5,
-                                  ),
+                        children: [
+                          ...session.circuitLogs.map((cLog) {
+                            return Container(
+                              width: double.infinity,
+                              margin: const EdgeInsets.only(top: 8),
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF131D2D),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: const Color(0xFF00E5FF)
+                                      .withOpacity(0.45),
                                 ),
-                                const SizedBox(height: 6),
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 6,
-                                  children: entry.value.map((setLog) {
-                                    return Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 9, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white10,
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Text(
-                                        'Serie ${setLog.setNumber}: ${setLog.weight} ${widget.weightUnit} × ${setLog.reps} reps',
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.white,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const Icon(Icons.timer_rounded,
+                                          size: 16, color: Color(0xFF00E5FF)),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          '${cLog.blockName} (${cLog.targetSummary})',
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: Color(0xFF00E5FF),
+                                            fontSize: 13,
+                                          ),
                                         ),
                                       ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Resultado: ${cLog.resultValue}',
+                                    style: const TextStyle(
+                                      color: Color(0xFFCCFF00),
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 12.5,
+                                    ),
+                                  ),
+                                  if (cLog.notes.isNotEmpty) ...[
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      cLog.notes,
+                                      style: const TextStyle(
+                                        color: Colors.white60,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            );
+                          }),
+                          ...groupedByExercise.entries.map((entry) {
+                            return Container(
+                              margin: const EdgeInsets.only(top: 8),
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF101520),
+                                borderRadius: BorderRadius.circular(10),
+                                border:
+                                    Border.all(color: const Color(0xFF232F46)),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    entry.key,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF00E5FF),
+                                      fontSize: 13.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 6,
+                                    children: entry.value.map((setLog) {
+                                      return Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 9, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white10,
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                        child: Text(
+                                          'Serie ${setLog.setNumber}: ${setLog.weight} ${widget.weightUnit} × ${setLog.reps} reps',
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                        ],
                       ),
                     );
                   }),

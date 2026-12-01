@@ -64,12 +64,12 @@ class Exercise {
   final String name;
   final String muscleGroup;
   final String secondaryMuscles;
-  final String equipment; // Barra, Mancuernas, Polea, Máquina, Peso Corporal, Barra EZ, Kettlebell, Multipower
-  final String movementPattern; // bench_press, incline_press, fly, squat, deadlift, lunge, leg_extension, leg_curl, calf_raise, lat_pulldown, row, overhead_press, lateral_raise, bicep_curl, tricep_pushdown, skullcrusher, crunch, plank, hip_thrust, shrug
+  final String equipment;
+  final String movementPattern;
   final String difficulty; // Principiante, Intermedio, Avanzado
   final String instructions;
   final String commonMistakes;
-  final String? externalMediaUrl; // URL de GIF o Video demostrativo
+  final String? externalMediaUrl;
   final bool isCustom;
 
   Exercise({
@@ -216,20 +216,182 @@ class Routine {
   }
 }
 
+/// Bloque dentro de un día de entrenamiento: puede ser un Bloque de Musculación
+/// ('strength') o un Circuito metabólico/funcional ('emom', 'amrap', 'rounds', 'hiit').
+class RoutineBlock {
+  final int? id;
+  final int? routineDayId;
+  final int orderIndex;
+  final String name; // Ej: "Bloque A (Fuerza)", "Bloque C (EMOM 20 min)"
+  final String blockType; // 'strength', 'emom', 'amrap', 'rounds', 'hiit'
+  final int? durationMinutes; // EMOM / AMRAP (ej. 20, 15, 40)
+  final int? rounds; // Rondas / HIIT / Vueltas EMOM (ej. 6, 4, 20)
+  final int? workSeconds; // HIIT trabajo (ej. 30)
+  final int? restSeconds; // HIIT descanso (ej. 30)
+  final String notes;
+  final List<RoutineExerciseItem> exercises;
+
+  RoutineBlock({
+    this.id,
+    this.routineDayId,
+    this.orderIndex = 0,
+    required this.name,
+    this.blockType = 'strength',
+    this.durationMinutes,
+    this.rounds,
+    this.workSeconds,
+    this.restSeconds,
+    this.notes = '',
+    this.exercises = const [],
+  });
+
+  bool get isCircuit => blockType != 'strength';
+  bool get isStrength => blockType == 'strength';
+
+  String get typeBadgeLabel {
+    switch (blockType) {
+      case 'emom':
+        final mins = durationMinutes ?? 20;
+        final vueltas = rounds != null ? ' • $rounds vueltas' : '';
+        return 'EMOM $mins MIN$vueltas';
+      case 'amrap':
+        return 'AMRAP ${durationMinutes ?? 15} MIN';
+      case 'rounds':
+        return 'CIRCUITO • ${rounds ?? 4} RONDAS';
+      case 'hiit':
+        return 'HIIT • ${rounds ?? 10} × ${workSeconds ?? 30}"/${restSeconds ?? 30}"';
+      case 'strength':
+      default:
+        return 'BLOQUE MUSCULACIÓN';
+    }
+  }
+
+  String get shortTypeLabel {
+    switch (blockType) {
+      case 'emom':
+        return 'EMOM';
+      case 'amrap':
+        return 'AMRAP';
+      case 'rounds':
+        return 'Rondas';
+      case 'hiit':
+        return 'HIIT';
+      case 'strength':
+      default:
+        return 'Musculación';
+    }
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      if (id != null) 'id': id,
+      if (routineDayId != null) 'routine_day_id': routineDayId,
+      'order_index': orderIndex,
+      'name': name,
+      'block_type': blockType,
+      'duration_minutes': durationMinutes,
+      'rounds': rounds,
+      'work_seconds': workSeconds,
+      'rest_seconds': restSeconds,
+      'notes': notes,
+    };
+  }
+
+  factory RoutineBlock.fromMap(
+    Map<String, dynamic> map, {
+    List<RoutineExerciseItem> exercises = const [],
+  }) {
+    return RoutineBlock(
+      id: map['id'] as int?,
+      routineDayId: map['routine_day_id'] as int?,
+      orderIndex: (map['order_index'] as int?) ?? 0,
+      name: (map['name'] as String?) ?? 'Bloque de Musculación',
+      blockType: (map['block_type'] as String?) ?? 'strength',
+      durationMinutes: map['duration_minutes'] as int?,
+      rounds: map['rounds'] as int?,
+      workSeconds: map['work_seconds'] as int?,
+      restSeconds: map['rest_seconds'] as int?,
+      notes: (map['notes'] as String?) ?? '',
+      exercises: exercises,
+    );
+  }
+
+  RoutineBlock copyWith({
+    int? id,
+    int? routineDayId,
+    int? orderIndex,
+    String? name,
+    String? blockType,
+    int? durationMinutes,
+    int? rounds,
+    int? workSeconds,
+    int? restSeconds,
+    String? notes,
+    List<RoutineExerciseItem>? exercises,
+  }) {
+    return RoutineBlock(
+      id: id ?? this.id,
+      routineDayId: routineDayId ?? this.routineDayId,
+      orderIndex: orderIndex ?? this.orderIndex,
+      name: name ?? this.name,
+      blockType: blockType ?? this.blockType,
+      durationMinutes: durationMinutes ?? this.durationMinutes,
+      rounds: rounds ?? this.rounds,
+      workSeconds: workSeconds ?? this.workSeconds,
+      restSeconds: restSeconds ?? this.restSeconds,
+      notes: notes ?? this.notes,
+      exercises: exercises ?? this.exercises,
+    );
+  }
+}
+
 class RoutineDay {
   final int? id;
   final int? routineId;
   final int dayNumber; // 1..7
-  final String dayName; // Ej: "Día 1 - Pecho y Tríceps"
-  final List<RoutineExerciseItem> exercises;
+  final String dayName; // Ej: "Día 1: Tracción y Potencia Cardíaca"
+  final String notes; // Ej: "Este día busca un ritmo constante (Zona 2-3)"
+  final List<RoutineBlock> blocks;
+  final List<RoutineExerciseItem> exercises; // Compatibilidad con rutinas legacy sin bloques
 
   RoutineDay({
     this.id,
     this.routineId,
     required this.dayNumber,
     required this.dayName,
+    this.notes = '',
+    this.blocks = const [],
     this.exercises = const [],
   });
+
+  /// Devuelve los bloques efectivos del día (si una rutina vieja solo tiene ejercicios
+  /// planos, los envuelve automáticamente en un Bloque de Musculación).
+  List<RoutineBlock> get effectiveBlocks {
+    if (blocks.isNotEmpty) return blocks;
+    if (exercises.isNotEmpty) {
+      return [
+        RoutineBlock(
+          routineDayId: id,
+          orderIndex: 0,
+          name: 'Bloque de Musculación',
+          blockType: 'strength',
+          exercises: exercises,
+        ),
+      ];
+    }
+    return const [];
+  }
+
+  /// Lista plana de todos los ejercicios del día (a través de todos los bloques y circuitos).
+  List<RoutineExerciseItem> get allExercises {
+    if (blocks.isNotEmpty) {
+      return blocks.expand((b) => b.exercises).toList();
+    }
+    return exercises;
+  }
+
+  int get circuitsCount => effectiveBlocks.where((b) => b.isCircuit).length;
+  int get strengthBlocksCount => effectiveBlocks.where((b) => b.isStrength).length;
 
   Map<String, dynamic> toMap() {
     return {
@@ -237,11 +399,13 @@ class RoutineDay {
       if (routineId != null) 'routine_id': routineId,
       'day_number': dayNumber,
       'day_name': dayName,
+      'day_notes': notes,
     };
   }
 
   factory RoutineDay.fromMap(
     Map<String, dynamic> map, {
+    List<RoutineBlock> blocks = const [],
     List<RoutineExerciseItem> exercises = const [],
   }) {
     return RoutineDay(
@@ -249,6 +413,8 @@ class RoutineDay {
       routineId: map['routine_id'] as int?,
       dayNumber: map['day_number'] as int,
       dayName: map['day_name'] as String,
+      notes: (map['day_notes'] as String?) ?? '',
+      blocks: blocks,
       exercises: exercises,
     );
   }
@@ -258,6 +424,8 @@ class RoutineDay {
     int? routineId,
     int? dayNumber,
     String? dayName,
+    String? notes,
+    List<RoutineBlock>? blocks,
     List<RoutineExerciseItem>? exercises,
   }) {
     return RoutineDay(
@@ -265,6 +433,8 @@ class RoutineDay {
       routineId: routineId ?? this.routineId,
       dayNumber: dayNumber ?? this.dayNumber,
       dayName: dayName ?? this.dayName,
+      notes: notes ?? this.notes,
+      blocks: blocks ?? this.blocks,
       exercises: exercises ?? this.exercises,
     );
   }
@@ -273,16 +443,18 @@ class RoutineDay {
 class RoutineExerciseItem {
   final int? id;
   final int? routineDayId;
+  final int? blockId;
   final int exerciseId;
   final int orderIndex;
   final int targetSets;
-  final String targetReps; // Ej: "8-12" o "10"
+  final String targetReps; // Ej: "8-12", "al fallo", "20 metros", "Minuto 1", "20 Calorías"
   final String notes;
   final Exercise? exercise;
 
   RoutineExerciseItem({
     this.id,
     this.routineDayId,
+    this.blockId,
     required this.exerciseId,
     required this.orderIndex,
     required this.targetSets,
@@ -295,6 +467,7 @@ class RoutineExerciseItem {
     return {
       if (id != null) 'id': id,
       if (routineDayId != null) 'routine_day_id': routineDayId,
+      if (blockId != null) 'block_id': blockId,
       'exercise_id': exerciseId,
       'order_index': orderIndex,
       'target_sets': targetSets,
@@ -307,6 +480,7 @@ class RoutineExerciseItem {
     return RoutineExerciseItem(
       id: map['id'] as int?,
       routineDayId: map['routine_day_id'] as int?,
+      blockId: map['block_id'] as int?,
       exerciseId: map['exercise_id'] as int,
       orderIndex: map['order_index'] as int? ?? 0,
       targetSets: map['target_sets'] as int? ?? 4,
@@ -319,6 +493,7 @@ class RoutineExerciseItem {
   RoutineExerciseItem copyWith({
     int? id,
     int? routineDayId,
+    int? blockId,
     int? exerciseId,
     int? orderIndex,
     int? targetSets,
@@ -329,12 +504,65 @@ class RoutineExerciseItem {
     return RoutineExerciseItem(
       id: id ?? this.id,
       routineDayId: routineDayId ?? this.routineDayId,
+      blockId: blockId ?? this.blockId,
       exerciseId: exerciseId ?? this.exerciseId,
       orderIndex: orderIndex ?? this.orderIndex,
       targetSets: targetSets ?? this.targetSets,
       targetReps: targetReps ?? this.targetReps,
       notes: notes ?? this.notes,
       exercise: exercise ?? this.exercise,
+    );
+  }
+}
+
+class WorkoutCircuitLog {
+  final int? id;
+  final int? sessionId;
+  final String blockName;
+  final String blockType; // 'emom', 'amrap', 'rounds', 'hiit'
+  final String targetSummary;
+  final String resultValue; // Ej: "Completado (20/20 min)", "6 rondas • 14:32", "5 rondas + 12 reps"
+  final int durationSeconds;
+  final String notes;
+  final String loggedAt;
+
+  WorkoutCircuitLog({
+    this.id,
+    this.sessionId,
+    required this.blockName,
+    required this.blockType,
+    this.targetSummary = '',
+    required this.resultValue,
+    this.durationSeconds = 0,
+    this.notes = '',
+    required this.loggedAt,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      if (id != null) 'id': id,
+      if (sessionId != null) 'session_id': sessionId,
+      'block_name': blockName,
+      'block_type': blockType,
+      'target_summary': targetSummary,
+      'result_value': resultValue,
+      'duration_seconds': durationSeconds,
+      'notes': notes,
+      'logged_at': loggedAt,
+    };
+  }
+
+  factory WorkoutCircuitLog.fromMap(Map<String, dynamic> map) {
+    return WorkoutCircuitLog(
+      id: map['id'] as int?,
+      sessionId: map['session_id'] as int?,
+      blockName: (map['block_name'] as String?) ?? 'Circuito',
+      blockType: (map['block_type'] as String?) ?? 'rounds',
+      targetSummary: (map['target_summary'] as String?) ?? '',
+      resultValue: (map['result_value'] as String?) ?? 'Completado',
+      durationSeconds: (map['duration_seconds'] as int?) ?? 0,
+      notes: (map['notes'] as String?) ?? '',
+      loggedAt: (map['logged_at'] as String?) ?? '',
     );
   }
 }
@@ -350,6 +578,7 @@ class WorkoutSession {
   final int durationSeconds;
   final String notes;
   final List<WorkoutSetLog> setLogs;
+  final List<WorkoutCircuitLog> circuitLogs;
 
   WorkoutSession({
     this.id,
@@ -362,6 +591,7 @@ class WorkoutSession {
     this.durationSeconds = 0,
     this.notes = '',
     this.setLogs = const [],
+    this.circuitLogs = const [],
   });
 
   Map<String, dynamic> toMap() {
@@ -381,6 +611,7 @@ class WorkoutSession {
   factory WorkoutSession.fromMap(
     Map<String, dynamic> map, {
     List<WorkoutSetLog> setLogs = const [],
+    List<WorkoutCircuitLog> circuitLogs = const [],
   }) {
     return WorkoutSession(
       id: map['id'] as int?,
@@ -393,6 +624,7 @@ class WorkoutSession {
       durationSeconds: (map['duration_seconds'] as int?) ?? 0,
       notes: (map['notes'] as String?) ?? '',
       setLogs: setLogs,
+      circuitLogs: circuitLogs,
     );
   }
 }
