@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/fitness_models.dart';
 import '../services/database_service.dart';
 import '../widgets/exercise_technique_animation.dart';
+import 'circuit_player_screen.dart';
 import 'routines_screen.dart' show blockTypeColor, blockTypeIcon;
 
 class WorkoutSessionScreen extends StatefulWidget {
@@ -792,6 +793,38 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     );
   }
 
+  Future<void> _openCircuitPlayer(_BlockSessionTracker blk) async {
+    // Pausar cualquier reloj en segundo plano del bloque mientras está en pantalla completa
+    setState(() => blk.circuitTimerRunning = false);
+
+    final result = await Navigator.push<CircuitRunResult>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CircuitPlayerScreen(
+          block: blk.block,
+          exercises: blk.circuitExercises.map((e) => e.exercise).toList(),
+          routineItems:
+              blk.circuitExercises.map((e) => e.routineItem).toList(),
+          enteredWeights:
+              blk.circuitExercises.map((e) => e.weightCtrl.text).toList(),
+          weightUnit: widget.weightUnit,
+          initialElapsedSeconds: blk.circuitElapsedSeconds,
+          initialCompletedRounds: blk.completedRounds,
+        ),
+      ),
+    );
+
+    if (result != null && mounted) {
+      setState(() {
+        blk.circuitElapsedSeconds = result.elapsedSeconds;
+        blk.completedRounds = result.completedRounds;
+        if (result.isCompleted) {
+          blk.circuitCompleted = true;
+        }
+      });
+    }
+  }
+
   Widget _buildCircuitBlockCard(_BlockSessionTracker blk) {
     final b = blk.block;
     final color = blockTypeColor(b.blockType);
@@ -959,25 +992,15 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                     children: [
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
-                          backgroundColor: blk.circuitTimerRunning
-                              ? Colors.orangeAccent
-                              : color,
+                          backgroundColor: color,
                           foregroundColor: Colors.black,
                         ),
-                        onPressed: () {
-                          setState(() {
-                            blk.circuitTimerRunning = !blk.circuitTimerRunning;
-                          });
-                        },
-                        icon: Icon(
-                          blk.circuitTimerRunning
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
-                        ),
+                        onPressed: () => _openCircuitPlayer(blk),
+                        icon: const Icon(Icons.play_arrow_rounded),
                         label: Text(
-                          blk.circuitTimerRunning
-                              ? 'Pausar Reloj'
-                              : (elapsed > 0 ? 'Reanudar' : 'Iniciar Circuito'),
+                          elapsed > 0
+                              ? 'Reanudar Circuito (Pantalla Completa)'
+                              : 'Iniciar Circuito (Temporizador + Audio)',
                         ),
                       ),
                       OutlinedButton.icon(

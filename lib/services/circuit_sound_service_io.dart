@@ -1,0 +1,18 @@
+import 'dart:io';
+import 'package:flutter/services.dart';
+
+const MethodChannel _channel = MethodChannel('ironpulse/circuit_audio');
+
+Future<void> playCircuitTone(String type) async {
+  try {
+    if (Platform.isAndroid) {
+      await _channel.invokeMethod('playTone', {'type': type});
+    } else {
+      await SystemSound.play(SystemSoundType.alert);
+    }
+  } catch (_) {
+    try {
+      await SystemSound.play(SystemSoundType.alert);
+    } catch (_) {}
+  }
+}
