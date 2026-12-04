@@ -16,3 +16,11 @@ Future<void> playCircuitTone(String type) async {
     } catch (_) {}
   }
 }
+
+Future<void> setKeepScreenOn(bool enabled) async {
+  try {
+    if (Platform.isAndroid) {
+      await _channel.invokeMethod('setKeepScreenOn', {'enabled': enabled});
+    }
+  } catch (_) {}
+}

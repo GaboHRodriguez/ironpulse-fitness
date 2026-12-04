@@ -80,6 +80,25 @@
           }
         } catch (e) {}
       };
+      var wakeLockSentinel = null;
+      window.ironPulseKeepScreenOn = function (enabled) {
+        try {
+          if (!('wakeLock' in navigator)) return;
+          if (enabled) {
+            if (!wakeLockSentinel) {
+              navigator.wakeLock.request('screen').then(function (sentinel) {
+                wakeLockSentinel = sentinel;
+                sentinel.addEventListener('release', function () {
+                  wakeLockSentinel = null;
+                });
+              }).catch(function () {});
+            }
+          } else if (wakeLockSentinel) {
+            wakeLockSentinel.release().catch(function () {});
+            wakeLockSentinel = null;
+          }
+        } catch (e) {}
+      };
     })();
   </script>
 </head>

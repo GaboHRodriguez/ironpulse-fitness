@@ -34,4 +34,9 @@ class CircuitSoundService {
 
     await platform_audio.playCircuitTone(type.name);
   }
+
+  /// Mantiene la pantalla encendida (sin bloquearse ni apagarse) mientras corre un circuito
+  Future<void> setKeepScreenOn(bool enabled) async {
+    await platform_audio.setKeepScreenOn(enabled);
+  }
 }

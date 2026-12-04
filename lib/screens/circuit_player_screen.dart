@@ -49,7 +49,8 @@ class CircuitPlayerScreen extends StatefulWidget {
   State<CircuitPlayerScreen> createState() => _CircuitPlayerScreenState();
 }
 
-class _CircuitPlayerScreenState extends State<CircuitPlayerScreen> {
+class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
+    with WidgetsBindingObserver {
   Timer? _ticker;
   bool _isRunning = false;
   bool _soundEnabled = true;
@@ -98,6 +99,10 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Mantener la pantalla siempre encendida y evitar bloqueo automático durante el circuito
+    CircuitSoundService.instance.setKeepScreenOn(true);
+
     _soundEnabled = CircuitSoundService.instance.soundEnabled;
     _totalElapsedSeconds = widget.initialElapsedSeconds;
     _completedRounds = widget.initialCompletedRounds;
@@ -111,7 +116,16 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      CircuitSoundService.instance.setKeepScreenOn(true);
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    CircuitSoundService.instance.setKeepScreenOn(false);
     _ticker?.cancel();
     super.dispose();
   }
@@ -409,6 +423,7 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen> {
 
   void _closeAndReturn() {
     _ticker?.cancel();
+    CircuitSoundService.instance.setKeepScreenOn(false);
     Navigator.pop(
       context,
       CircuitRunResult(
