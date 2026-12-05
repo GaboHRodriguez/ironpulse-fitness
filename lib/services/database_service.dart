@@ -370,7 +370,9 @@ class DatabaseService {
           currentList.add(seedEx.copyWith(id: maxId));
           changed = true;
         } else if (currentList[idx].movementPattern != seedEx.movementPattern ||
-            currentList[idx].name != seedEx.name) {
+            currentList[idx].name != seedEx.name ||
+            currentList[idx].externalMediaUrl != seedEx.externalMediaUrl ||
+            currentList[idx].instructions != seedEx.instructions) {
           currentList[idx] = seedEx.copyWith(id: currentList[idx].id);
           changed = true;
         }

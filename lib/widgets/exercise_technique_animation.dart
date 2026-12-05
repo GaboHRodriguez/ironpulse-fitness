@@ -35,14 +35,30 @@ class _ExerciseTechniqueAnimationState extends State<ExerciseTechniqueAnimation>
   bool get _effectiveIsFemale =>
       _overrideIsFemale ?? DatabaseService.instance.isCurrentFemale;
 
+  bool get _hasLocalGif {
+    final url = widget.exercise.externalMediaUrl?.trim() ?? '';
+    return url.startsWith('assets/');
+  }
+
   @override
   void initState() {
     super.initState();
+    _showExternalGif = _hasLocalGif;
     _pageController = PageController();
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2800),
     )..repeat();
+  }
+
+  @override
+  void didUpdateWidget(covariant ExerciseTechniqueAnimation oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.exercise.id != widget.exercise.id ||
+        oldWidget.exercise.externalMediaUrl !=
+            widget.exercise.externalMediaUrl) {
+      _showExternalGif = _hasLocalGif;
+    }
   }
 
   @override
@@ -154,8 +170,12 @@ class _ExerciseTechniqueAnimationState extends State<ExerciseTechniqueAnimation>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _CarouselTabPill(
-                      icon: Icons.fitness_center_rounded,
-                      label: '1. Ejercicio 3D',
+                      icon: _showExternalGif && _hasLocalGif
+                          ? Icons.motion_photos_on_rounded
+                          : Icons.fitness_center_rounded,
+                      label: _showExternalGif && _hasLocalGif
+                          ? '1. GIF Estudio'
+                          : '1. Ejercicio 3D',
                       selected: _currentSlide == 0,
                       onTap: () => _goToSlide(0),
                     ),
@@ -182,7 +202,11 @@ class _ExerciseTechniqueAnimationState extends State<ExerciseTechniqueAnimation>
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  _currentSlide == 0 ? 'Maniquí 3D ▸' : '◂ Músculos',
+                  _currentSlide == 0
+                      ? (_showExternalGif && _hasLocalGif
+                          ? 'GIF Estudio ▸'
+                          : 'Maniquí 3D ▸')
+                      : '◂ Músculos',
                   style: const TextStyle(
                     color: Color(0xFFCCFF00),
                     fontSize: 9.5,
@@ -382,32 +406,60 @@ class _ExerciseTechniqueAnimationState extends State<ExerciseTechniqueAnimation>
 
   Widget _buildExerciseExecutionSlide(bool hasGif, bool isFemale) {
     if (_showExternalGif && hasGif) {
+      final url = widget.exercise.externalMediaUrl!.trim();
+      final isLocalAsset = url.startsWith('assets/');
+
       return Container(
         color: Colors.white,
-        padding: const EdgeInsets.all(8),
-        child: Image.network(
-          widget.exercise.externalMediaUrl!,
-          fit: BoxFit.contain,
-          errorBuilder: (ctx, err, stack) => Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.wifi_off_rounded,
-                    color: Colors.black54, size: 36),
-                const SizedBox(height: 8),
-                const Text(
-                  'Sin conexión para el GIF externo.\nCambiando a animación con Maniquí 3D offline.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.black87, fontSize: 12),
+        padding: EdgeInsets.all(widget.showControls ? 6 : 2),
+        child: Center(
+          child: isLocalAsset
+              ? Image.asset(
+                  url,
+                  fit: BoxFit.contain,
+                  gaplessPlayback: true,
+                  filterQuality: FilterQuality.medium,
+                  errorBuilder: (ctx, err, stack) => Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.broken_image_outlined,
+                            color: Colors.black54, size: 32),
+                        const SizedBox(height: 6),
+                        TextButton(
+                          onPressed: () =>
+                              setState(() => _showExternalGif = false),
+                          child: const Text('Ver Maniquí 3D'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : Image.network(
+                  url,
+                  fit: BoxFit.contain,
+                  errorBuilder: (ctx, err, stack) => Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.wifi_off_rounded,
+                            color: Colors.black54, size: 36),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Sin conexión para el GIF externo.\nCambiando a animación con Maniquí 3D offline.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.black87, fontSize: 12),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: () =>
+                              setState(() => _showExternalGif = false),
+                          child: const Text('Ver Maniquí 3D Offline'),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 8),
-                TextButton(
-                  onPressed: () => setState(() => _showExternalGif = false),
-                  child: const Text('Ver Maniquí 3D Offline'),
-                ),
-              ],
-            ),
-          ),
         ),
       );
     }

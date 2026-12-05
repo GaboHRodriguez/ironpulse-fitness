@@ -228,7 +228,7 @@ class ExerciseCatalogSeed {
           '3. Empuja el suelo hasta extender los brazos manteniendo el abdomen y glúteos contraídos.',
       commonMistakes:
           'Dejar caer la cadera arqueando la zona lumbar o levantar demasiado los glúteos.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Push-Up.gif',
+      externalMediaUrl: 'assets/gifs/push_ups.gif',
     ),
 
     // =========================================================================
@@ -629,7 +629,7 @@ class ExerciseCatalogSeed {
           '3. Impúlsate con el talón delantero para volver o avanzar al siguiente paso.',
       commonMistakes:
           'Caminar en línea recta como en una cuerda floja (pierdes equilibrio); mantén los pies al ancho de caderas.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Lunge.gif',
+      externalMediaUrl: 'assets/gifs/dumbbell_lunges.gif',
     ),
     Exercise(
       name: 'Extensiones de Cuádriceps en Máquina (Leg Extension)',
@@ -689,7 +689,7 @@ class ExerciseCatalogSeed {
           '4. Baja el peso a los hombros controladamente mientras encadenas la siguiente sentadilla.',
       commonMistakes:
           'Separar la sentadilla y el press militar en dos movimientos desconectados perdiendo la transferencia de potencia de las piernas.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Thruster.gif',
+      externalMediaUrl: 'assets/gifs/thrusters.gif',
     ),
 
     // =========================================================================
@@ -786,7 +786,7 @@ class ExerciseCatalogSeed {
           '4. Deja que la pesa vuelva a bajar en péndulo y encadena la siguiente bisagra cuando tus antebrazos toquen la pelvis.',
       commonMistakes:
           'Hacer una sentadilla en lugar de una bisagra de cadera, o levantar la pesa haciendo fuerza con los hombros en vez de impulsarla con los glúteos.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Kettlebell-Swing.gif',
+      externalMediaUrl: 'assets/gifs/kettlebell_swing.gif',
     ),
     Exercise(
       name: 'Curl Femoral Sentado en Máquina (Seated Leg Curl)',
@@ -1159,7 +1159,7 @@ class ExerciseCatalogSeed {
           '3. Regresa en orden inverso: brazos, torso y finalmente flexión de rodillas manteniendo un ritmo fluido.',
       commonMistakes:
           'Tirar con los brazos antes de extender las piernas o encorvar la zona lumbar al llegar adelante.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/06/Rowing-Machine.gif',
+      externalMediaUrl: 'assets/gifs/rowing_machine.gif',
     ),
     Exercise(
       name: 'SkiErg (Máquina de Esquí Nórdico)',
@@ -1174,6 +1174,7 @@ class ExerciseCatalogSeed {
           '3. Vuelve a extenderte hacia arriba con control preparando la siguiente tracción potente.',
       commonMistakes:
           'Hacer fuerza únicamente con los brazos sin involucrar el core ni el peso corporal.',
+      externalMediaUrl: 'assets/gifs/skierg.gif',
     ),
     Exercise(
       name: 'Bici Fija / Assault Bike (Bicicleta Cardio)',
@@ -1187,7 +1188,7 @@ class ExerciseCatalogSeed {
           '2. Mantén el pecho erguido, cadencia constante (Zona 2-3 para aeróbico o máxima potencia para intervalos) y coordina brazos y piernas si usas Assault Bike.',
       commonMistakes:
           'Asiento demasiado bajo que sobrecarga las rodillas o balancear excesivamente los hombros.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/06/Stationary-Bike.gif',
+      externalMediaUrl: 'assets/gifs/assault_bike.gif',
     ),
     Exercise(
       name: 'Paseos de Granjero con Pesas Rusas (Farmer\'s Carry)',
@@ -1202,7 +1203,7 @@ class ExerciseCatalogSeed {
           '3. Evita inclinarte hacia los lados durante todo el trayecto.',
       commonMistakes:
           'Dejar caer los hombros hacia adelante o caminar balanceando el torso lateralmente.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2022/02/Farmers-walk_Cardio.gif',
+      externalMediaUrl: 'assets/gifs/farmers_carry.gif',
     ),
     Exercise(
       name: 'Escaladores (Mountain Climbers)',
@@ -1217,7 +1218,7 @@ class ExerciseCatalogSeed {
           '3. Mantén la cadera estable y el abdomen contraído sin rebotar hacia el techo.',
       commonMistakes:
           'Levantar los glúteos formando una carpa o no estirar por completo la pierna trasera.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Mountain-climber.gif',
+      externalMediaUrl: 'assets/gifs/mountain_climbers.gif',
     ),
     Exercise(
       name: 'Burpee Broad Jumps (Burpee con Salto Largo)',
@@ -1232,7 +1233,7 @@ class ExerciseCatalogSeed {
           '3. Impúlsate con brazos y piernas en un salto largo hacia el frente aterrizando suavemente con rodillas flexionadas.',
       commonMistakes:
           'Aterrizar con las rodillas rígidas o arquear la zona lumbar al levantarse del suelo.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Burpee.gif',
+      externalMediaUrl: 'assets/gifs/burpee_broad_jump.gif',
     ),
     Exercise(
       name: 'Wall Balls (Lanzamiento de Balón Medicinal a Pared)',
@@ -1247,7 +1248,7 @@ class ExerciseCatalogSeed {
           '3. Sube de forma explosiva y lanza la pelota al objetivo en la pared; recíbela amortiguando directo hacia la siguiente sentadilla.',
       commonMistakes:
           'Separarse demasiado de la pared o atrapar la pelota con la espalda encorvada.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2022/10/Wall-Ball.gif',
+      externalMediaUrl: 'assets/gifs/wall_ball.gif',
     ),
     Exercise(
       name: 'Devil Press con Mancuernas',
@@ -1262,7 +1263,7 @@ class ExerciseCatalogSeed {
           '3. Desde el piso, impulsa las mancuernas con un golpe de cadera explosivo hasta bloquearlas arriba de la cabeza y luego regrésalas controladas hasta el piso.',
       commonMistakes:
           'Redondear la espalda baja al despegar las mancuernas del suelo.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2022/10/Dumbbell-Burpee.gif',
+      externalMediaUrl: 'assets/gifs/devil_press.gif',
     ),
     Exercise(
       name: 'Mercenarios / Renegade Row con Mancuernas',
@@ -1277,7 +1278,7 @@ class ExerciseCatalogSeed {
           '3. Alterna el remo con el brazo contrario manteniendo abdomen y glúteos totalmente tensos.',
       commonMistakes:
           'Girar la cadera de lado a lado al remar o dejar hundir la zona lumbar.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Renegade-Row.gif',
+      externalMediaUrl: 'assets/gifs/mercenarios.gif',
     ),
     Exercise(
       name: 'Plancha con Toque de Hombros (Shoulder Taps)',
@@ -1292,7 +1293,7 @@ class ExerciseCatalogSeed {
           '3. Alterna ambos lados manteniendo la columna neutra y el abdomen firme.',
       commonMistakes:
           'Balancear la pelvis de un lado a otro en cada toque.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Plank-Shoulder-Taps.gif',
+      externalMediaUrl: 'assets/gifs/shoulder_taps.gif',
     ),
     Exercise(
       name: 'Empuje de Trineo Pesado (Sled Push)',
@@ -1307,7 +1308,7 @@ class ExerciseCatalogSeed {
           '3. Mantén la mirada hacia abajo y adelante sin encorvar la columna.',
       commonMistakes:
           'Doblar y estirar los brazos perdiendo transferencia de fuerza desde las piernas.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2022/02/Sled-Push.gif',
+      externalMediaUrl: 'assets/gifs/sled_push.gif',
     ),
     Exercise(
       name: 'Tirón de Trineo hacia Atrás (Sled Pull)',
@@ -1322,6 +1323,7 @@ class ExerciseCatalogSeed {
           '3. Siente la tracción constante en cuádriceps, espalda y agarre durante toda la distancia.',
       commonMistakes:
           'Pararse completamente recto perdiendo palanca o tirar dando sacudones con la zona lumbar.',
+      externalMediaUrl: 'assets/gifs/sled_pull.gif',
     ),
     Exercise(
       name: 'Estocadas Caminadas con Corebag / Saco en Espalda',
@@ -1336,7 +1338,7 @@ class ExerciseCatalogSeed {
           '3. Empuja con toda la planta del pie delantero para avanzar manteniendo el torso erguido y el ritmo constante.',
       commonMistakes:
           'Inclinarse excesivamente hacia adelante o golpear la rodilla contra el suelo.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/05/Walking-Lunge.gif',
+      externalMediaUrl: 'assets/gifs/corebag_lunges.gif',
     ),
     Exercise(
       name: 'Subidas al Cajón (Box Step-Ups / Box Jumps)',
@@ -1351,7 +1353,7 @@ class ExerciseCatalogSeed {
           '3. Desciende controlado y alterna la pierna (o realiza salto explosivo aterrizando suave si haces Box Jumps).',
       commonMistakes:
           'Dejar el talón colgando fuera del cajón o colapsar la rodilla hacia adentro.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Step-up.gif',
+      externalMediaUrl: 'assets/gifs/box_step_ups.gif',
     ),
     Exercise(
       name: 'Clean con Barra (Cargada de Potencia / Power Clean)',
@@ -1381,7 +1383,7 @@ class ExerciseCatalogSeed {
           '3. En un solo movimiento continuo, empújala y bloquéala firme sobre tu cabeza con el brazo extendido; baja con control y alterna.',
       commonMistakes:
           'Alejar la mancuerna del cuerpo en arco como un swing en lugar de subirla en línea vertical pegada al torso.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2022/04/Dumbbell-Snatch.gif',
+      externalMediaUrl: 'assets/gifs/db_snatch.gif',
     ),
     Exercise(
       name: 'Sumo Deadlift High Pull (Peso Muerto Sumo + Remo al Mentón)',
@@ -1396,7 +1398,7 @@ class ExerciseCatalogSeed {
           '3. Aprovecha la extensión de cadera para continuar tirando del peso hacia la línea de las clavículas con los codos altos y abiertos.',
       commonMistakes:
           'Flexionar los brazos demasiado pronto antes de extender la cadera o redondear la espalda baja.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Kettlebell-Sumo-High-Pull.gif',
+      externalMediaUrl: 'assets/gifs/sumo_high_pull.gif',
     ),
     Exercise(
       name: 'Battle Ropes (Cuerdas de Batalla)',
@@ -1411,7 +1413,7 @@ class ExerciseCatalogSeed {
           '3. Mantén la cadera estable y la respiración rítmica sin encorvar la espalda.',
       commonMistakes:
           'Pararse con las rodillas rígidas o mover solo las muñecas haciendo ondas muy cortas.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/06/Battle-Rope.gif',
+      externalMediaUrl: 'assets/gifs/battle_ropes.gif',
     ),
     Exercise(
       name: 'Sprint / Carrera de Alta Intensidad (HIIT)',
@@ -1426,7 +1428,7 @@ class ExerciseCatalogSeed {
           '3. Respeta al máximo el intervalo de trabajo y descanso pasivo para sostener alta calidad en cada ronda.',
       commonMistakes:
           'Salir al 100% sin entrar en calor o tensar los hombros y el cuello al correr.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/06/Running.gif',
+      externalMediaUrl: 'assets/gifs/sprint_hiit.gif',
     ),
   ];
 
