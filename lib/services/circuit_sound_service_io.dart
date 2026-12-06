@@ -24,3 +24,16 @@ Future<void> setKeepScreenOn(bool enabled) async {
     }
   } catch (_) {}
 }
+
+Future<bool> sharePlainText(String text, String subject) async {
+  try {
+    if (Platform.isAndroid) {
+      final res = await _channel.invokeMethod<bool>(
+        'shareText',
+        {'text': text, 'subject': subject},
+      );
+      return res == true;
+    }
+  } catch (_) {}
+  return false;
+}

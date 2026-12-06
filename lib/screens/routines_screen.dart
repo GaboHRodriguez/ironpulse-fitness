@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../data/exercise_catalog_seed.dart';
 import '../models/fitness_models.dart';
+import '../services/circuit_sound_service.dart';
 import '../services/database_service.dart';
+import '../services/routine_share_service.dart';
 import 'exercises_catalog_screen.dart';
 import 'workout_session_screen.dart';
 
@@ -462,26 +465,461 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Rutinas de ${widget.username}'),
-        actions: [
-          OutlinedButton.icon(
-            onPressed: _showPresetTemplatesModal,
-            icon: const Icon(Icons.auto_awesome_rounded, size: 17),
-            label: const Text('Plantillas'),
+  Future<void> _showShareRoutineModal(Routine routine) async {
+    final shareText = await RoutineShareService.exportRoutineToShareText(routine);
+    if (!mounted) return;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF131926),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFCCFF00).withOpacity(0.16),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.share_rounded,
+                      color: Color(0xFFCCFF00),
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Compartir Rutina',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          routine.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFCCFF00),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, color: Colors.white60),
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Envía este texto por WhatsApp, Telegram o mensaje. En el otro teléfono solo deben ir a Rutinas → Importar y pegar el mensaje completo (funciona 100% sin servidor).',
+                style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.35),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                constraints: const BoxConstraints(maxHeight: 200),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0A0E16),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFF28344B)),
+                ),
+                child: SingleChildScrollView(
+                  child: SelectableText(
+                    shareText,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                      fontFamily: 'monospace',
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        side: const BorderSide(color: Color(0xFF00E5FF)),
+                        foregroundColor: const Color(0xFF00E5FF),
+                      ),
+                      onPressed: () async {
+                        await Clipboard.setData(ClipboardData(text: shareText));
+                        if (ctx.mounted) Navigator.pop(ctx);
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                '¡Texto de rutina copiado! Pégalo en WhatsApp o cualquier app.',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.copy_rounded, size: 18),
+                      label: const Text('Copiar Texto'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                      ),
+                      onPressed: () async {
+                        final openedNative = await CircuitSoundService.instance
+                            .sharePlainText(
+                          shareText,
+                          subject: 'Rutina IronPulse: ${routine.name}',
+                        );
+                        if (!openedNative) {
+                          await Clipboard.setData(
+                              ClipboardData(text: shareText));
+                          if (ctx.mounted) Navigator.pop(ctx);
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Texto copiado al portapapeles listo para enviar.',
+                                ),
+                              ),
+                            );
+                          }
+                        } else if (ctx.mounted) {
+                          Navigator.pop(ctx);
+                        }
+                      },
+                      icon: const Icon(Icons.send_rounded, size: 18),
+                      label: const Text('Enviar / WhatsApp'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilledButton.icon(
-              onPressed: () => _openRoutineEditor(),
-              icon: const Icon(Icons.add),
-              label: const Text('Nueva Rutina'),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showImportRoutineDialog() async {
+    final textCtrl = TextEditingController();
+    ParsedSharedRoutine? parsedPreview;
+    String? errorMessage;
+    bool setActive = true;
+    bool importing = false;
+
+    void tryParse(String raw, StateSetter setDlgState) {
+      if (raw.trim().isEmpty) {
+        setDlgState(() {
+          parsedPreview = null;
+          errorMessage = null;
+        });
+        return;
+      }
+      try {
+        final parsed = RoutineShareService.parseSharedRoutine(raw);
+        setDlgState(() {
+          parsedPreview = parsed;
+          errorMessage = null;
+        });
+      } on FormatException catch (e) {
+        setDlgState(() {
+          parsedPreview = null;
+          errorMessage = e.message;
+        });
+      } catch (_) {
+        setDlgState(() {
+          parsedPreview = null;
+          errorMessage = 'No se pudo interpretar el texto pegado.';
+        });
+      }
+    }
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => AlertDialog(
+          backgroundColor: const Color(0xFF161D2B),
+          title: const Row(
+            children: [
+              Icon(Icons.file_download_rounded, color: Color(0xFFCCFF00)),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Importar Rutina',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
+          ),
+          content: SizedBox(
+            width: 440,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Pega el mensaje completo o el código compartido por otro teléfono para agregarlo a ${widget.username}.',
+                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF00E5FF),
+                        side: const BorderSide(color: Color(0xFF00E5FF)),
+                      ),
+                      onPressed: () async {
+                        final clip =
+                            await Clipboard.getData(Clipboard.kTextPlain);
+                        final pasted = clip?.text ?? '';
+                        textCtrl.text = pasted;
+                        tryParse(pasted, setDlgState);
+                      },
+                      icon: const Icon(Icons.content_paste_rounded, size: 18),
+                      label: const Text('Pegar desde el portapapeles'),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: textCtrl,
+                    minLines: 4,
+                    maxLines: 7,
+                    onChanged: (val) => tryParse(val, setDlgState),
+                    style: const TextStyle(fontSize: 12.5, fontFamily: 'monospace'),
+                    decoration: InputDecoration(
+                      hintText:
+                          'Pega aquí el mensaje de WhatsApp o el código IRONPULSE_RUTINA_V1:...',
+                      filled: true,
+                      fillColor: const Color(0xFF0C111B),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                  if (errorMessage != null) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.redAccent.withOpacity(0.14),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                            color: Colors.redAccent.withOpacity(0.55)),
+                      ),
+                      child: Text(
+                        errorMessage!,
+                        style: const TextStyle(
+                          color: Colors.redAccent,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (parsedPreview != null) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFCCFF00).withOpacity(0.10),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: const Color(0xFFCCFF00).withOpacity(0.65),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.verified_rounded,
+                                  color: Color(0xFFCCFF00), size: 18),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  parsedPreview!.name,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${parsedPreview!.days.length} días • ${parsedPreview!.totalBlocks} bloques • ${parsedPreview!.totalExercises} ejercicios',
+                            style: const TextStyle(
+                              color: Color(0xFFCCFF00),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: parsedPreview!.days
+                                .map(
+                                  (d) => Chip(
+                                    visualDensity: VisualDensity.compact,
+                                    label: Text(
+                                      d.dayName,
+                                      style: const TextStyle(fontSize: 11),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      activeColor: const Color(0xFFCCFF00),
+                      title: const Text(
+                        'Activar esta rutina inmediatamente',
+                        style: TextStyle(fontSize: 13),
+                      ),
+                      value: setActive,
+                      onChanged: (v) => setDlgState(() => setActive = v),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
+          actions: [
+            TextButton(
+              onPressed: importing ? null : () => Navigator.pop(ctx),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton.icon(
+              onPressed: (parsedPreview == null || importing)
+                  ? null
+                  : () async {
+                      setDlgState(() => importing = true);
+                      final saved =
+                          await RoutineShareService.importSharedRoutine(
+                        parsedPreview!,
+                        setActive: setActive,
+                      );
+                      await _loadRoutines();
+                      widget.onDataChanged();
+                      if (ctx.mounted) Navigator.pop(ctx);
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              '¡Rutina "${saved.name}" importada correctamente!',
+                            ),
+                          ),
+                        );
+                      }
+                    },
+              icon: importing
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.download_done_rounded, size: 18),
+              label: const Text('Importar Rutina'),
+            ),
+          ],
+        ),
+      ),
+    );
+    textCtrl.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isCompact = MediaQuery.of(context).size.width < 520;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          'Rutinas de ${widget.username}',
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          if (isCompact) ...[
+            IconButton(
+              tooltip: 'Importar Rutina compartida',
+              onPressed: _showImportRoutineDialog,
+              icon: const Icon(Icons.file_download_outlined,
+                  color: Color(0xFF00E5FF)),
+            ),
+            IconButton(
+              tooltip: 'Plantillas Prearmadas',
+              onPressed: _showPresetTemplatesModal,
+              icon: const Icon(Icons.auto_awesome_rounded,
+                  color: Color(0xFFCCFF00)),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                ),
+                onPressed: () => _openRoutineEditor(),
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('Nueva'),
+              ),
+            ),
+          ] else ...[
+            OutlinedButton.icon(
+              onPressed: _showImportRoutineDialog,
+              icon: const Icon(Icons.file_download_outlined, size: 17),
+              label: const Text('Importar'),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton.icon(
+              onPressed: _showPresetTemplatesModal,
+              icon: const Icon(Icons.auto_awesome_rounded, size: 17),
+              label: const Text('Plantillas'),
+            ),
+            const SizedBox(width: 8),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: FilledButton.icon(
+                onPressed: () => _openRoutineEditor(),
+                icon: const Icon(Icons.add),
+                label: const Text('Nueva Rutina'),
+              ),
+            ),
+          ],
         ],
       ),
       body: _loading
@@ -528,6 +966,11 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
                               onPressed: _showPresetTemplatesModal,
                               icon: const Icon(Icons.auto_awesome),
                               label: const Text('Importar Plantilla Prearmada'),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: _showImportRoutineDialog,
+                              icon: const Icon(Icons.file_download_outlined),
+                              label: const Text('Importar desde Texto / WhatsApp'),
                             ),
                           ],
                         ),
@@ -607,6 +1050,15 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
                                         size: 18),
                                     label: const Text('Activar'),
                                   ),
+                                IconButton(
+                                  tooltip: 'Compartir Rutina con otro teléfono',
+                                  icon: const Icon(
+                                    Icons.share_rounded,
+                                    color: Color(0xFFCCFF00),
+                                  ),
+                                  onPressed: () =>
+                                      _showShareRoutineModal(routine),
+                                ),
                                 IconButton(
                                   tooltip: 'Asignar / Copiar a otro Alumno',
                                   icon: const Icon(

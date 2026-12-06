@@ -1,5 +1,6 @@
 package com.example.ironpulse_fitness
 
+import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -33,6 +34,22 @@ class MainActivity : FlutterActivity() {
                             }
                         }
                         result.success(null)
+                    }
+                    "shareText" -> {
+                        val text = call.argument<String>("text") ?: ""
+                        val subject = call.argument<String>("subject") ?: "Rutina IronPulse Fitness"
+                        runOnUiThread {
+                            try {
+                                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                    putExtra(Intent.EXTRA_TEXT, text)
+                                    putExtra(Intent.EXTRA_SUBJECT, subject)
+                                    type = "text/plain"
+                                }
+                                val chooser = Intent.createChooser(sendIntent, "Compartir rutina")
+                                startActivity(chooser)
+                            } catch (_: Exception) {}
+                        }
+                        result.success(true)
                     }
                     else -> result.notImplemented()
                 }

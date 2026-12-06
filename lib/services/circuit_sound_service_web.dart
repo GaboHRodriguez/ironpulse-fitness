@@ -17,3 +17,7 @@ Future<void> setKeepScreenOn(bool enabled) async {
     _ironPulseKeepScreenOn(enabled.toJS);
   } catch (_) {}
 }
+
+Future<bool> sharePlainText(String text, String subject) async {
+  return false;
+}

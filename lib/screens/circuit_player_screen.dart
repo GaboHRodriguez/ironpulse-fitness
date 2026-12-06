@@ -8,11 +8,13 @@ import 'routines_screen.dart' show blockTypeColor, blockTypeIcon;
 
 class CircuitRunResult {
   final int elapsedSeconds;
+  final int restSeconds;
   final int completedRounds;
   final bool isCompleted;
 
   const CircuitRunResult({
     required this.elapsedSeconds,
+    this.restSeconds = 0,
     required this.completedRounds,
     required this.isCompleted,
   });
@@ -62,7 +64,9 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
   int _phaseRemainingSeconds = 3;
   int _phaseTotalSeconds = 3;
 
-  int _totalElapsedSeconds = 0;
+  // Tiempo activo de ejercicio (el descanso es SIEMPRE extra y no descuenta tiempo del circuito)
+  int _workElapsedSeconds = 0;
+  int _restElapsedSeconds = 0;
   int _completedRounds = 0;
   int _currentExerciseIndex = 0;
   int _pendingNextExerciseIndex = 0;
@@ -73,8 +77,9 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
 
   int get _exerciseCount => widget.exercises.length;
   String get _blockType => widget.block.blockType;
+  int get _totalSessionSeconds => _workElapsedSeconds + _restElapsedSeconds;
 
-  int? get _targetTotalDurationSeconds {
+  int? get _targetWorkDurationSeconds {
     if (_blockType == 'emom') {
       return (widget.block.durationMinutes ?? 20) * 60;
     }
@@ -83,9 +88,8 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
     }
     if (_blockType == 'hiit') {
       final work = widget.block.workSeconds ?? 30;
-      final rest = _effectiveHiitRestSeconds;
       final rounds = widget.block.rounds ?? 20;
-      return (work + rest) * rounds;
+      return work * rounds;
     }
     return null;
   }
@@ -104,11 +108,11 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
     CircuitSoundService.instance.setKeepScreenOn(true);
 
     _soundEnabled = CircuitSoundService.instance.soundEnabled;
-    _totalElapsedSeconds = widget.initialElapsedSeconds;
+    _workElapsedSeconds = widget.initialElapsedSeconds;
     _completedRounds = widget.initialCompletedRounds;
 
-    if (_blockType == 'emom' && _exerciseCount > 0 && _totalElapsedSeconds > 0) {
-      _currentExerciseIndex = (_totalElapsedSeconds ~/ 60) % _exerciseCount;
+    if (_blockType == 'emom' && _exerciseCount > 0 && _workElapsedSeconds > 0) {
+      _currentExerciseIndex = (_workElapsedSeconds ~/ 60) % _exerciseCount;
     }
 
     // Arrancar automáticamente con la cuenta regresiva 3-2-1 estilo PowerUp Timer
@@ -168,7 +172,11 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
     _timedExerciseSeconds = null;
 
     if (_blockType == 'emom') {
-      final workSec = (60 - _transitionRestSeconds).clamp(10, 60);
+      // Cada estación dura el minuto COMPLETO (hasta el último segundo);
+      // el descanso entre ejercicios se suma aparte como tiempo extra.
+      final maxWork = _targetWorkDurationSeconds ?? 1200;
+      final remainingTotal = maxWork - _workElapsedSeconds;
+      final workSec = remainingTotal <= 0 ? 60 : remainingTotal.clamp(1, 60);
       _phaseTotalSeconds = workSec;
       _phaseRemainingSeconds = workSec;
     } else if (_blockType == 'hiit') {
@@ -237,32 +245,31 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
         return;
       }
 
-      // 2. Incrementar el tiempo total transcurrido del circuito
-      _totalElapsedSeconds++;
-
-      // Verificar límite total de tiempo en EMOM o AMRAP
-      final maxTotal = _targetTotalDurationSeconds;
-      if ((_blockType == 'emom' || _blockType == 'amrap') && maxTotal != null) {
-        final totalRemaining = maxTotal - _totalElapsedSeconds;
-        if (totalRemaining <= 0) {
-          if (_blockType == 'emom' && _exerciseCount > 0) {
-            _completedRounds =
-                (_totalElapsedSeconds ~/ 60) ~/ _exerciseCount;
-          }
-          _finishCircuit();
-          return;
-        }
-        // En AMRAP avisar con pitidos 3-2-1 antes de llegar al límite de tiempo
-        if (_blockType == 'amrap' &&
-            _phase == _CircuitPhase.work &&
-            _timedExerciseSeconds == null &&
-            totalRemaining <= 3) {
-          CircuitSoundService.instance.play(CircuitToneType.countdown);
-        }
-      }
-
-      // 3. Administrar fase actual (TRABAJO vs DESCANSO DE 10s)
+      // 2. Administrar fase actual: TRABAJO (suma al tiempo del circuito) vs DESCANSO EXTRA
       if (_phase == _CircuitPhase.work) {
+        _workElapsedSeconds++;
+
+        // Verificar límite total de tiempo de ejercicio en EMOM o AMRAP
+        // (cuenta hasta el último segundo del ejercicio; el descanso es siempre extra)
+        final maxWork = _targetWorkDurationSeconds;
+        if ((_blockType == 'emom' || _blockType == 'amrap') && maxWork != null) {
+          final workRemaining = maxWork - _workElapsedSeconds;
+          if (workRemaining <= 0) {
+            if (_blockType == 'emom' && _exerciseCount > 0) {
+              _completedRounds =
+                  (_workElapsedSeconds ~/ 60) ~/ _exerciseCount;
+            }
+            _finishCircuit();
+            return;
+          }
+          // En AMRAP avisar con pitidos 3-2-1 antes de llegar al último segundo del circuito
+          if (_blockType == 'amrap' &&
+              _timedExerciseSeconds == null &&
+              workRemaining <= 3) {
+            CircuitSoundService.instance.play(CircuitToneType.countdown);
+          }
+        }
+
         if (_blockType == 'emom') {
           _phaseRemainingSeconds--;
           if (_phaseRemainingSeconds > 0 && _phaseRemainingSeconds <= 3) {
@@ -312,6 +319,8 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
           }
         }
       } else if (_phase == _CircuitPhase.transitionRest) {
+        // El descanso es tiempo EXTRA: pausa el contador de ejercicio y suma aparte
+        _restElapsedSeconds++;
         _phaseRemainingSeconds--;
         if (_phaseRemainingSeconds > 0 && _phaseRemainingSeconds <= 3) {
           CircuitSoundService.instance.play(CircuitToneType.countdown);
@@ -403,7 +412,8 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
   void _resetCircuit() {
     _ticker?.cancel();
     setState(() {
-      _totalElapsedSeconds = 0;
+      _workElapsedSeconds = 0;
+      _restElapsedSeconds = 0;
       _completedRounds = 0;
       _currentExerciseIndex = 0;
       _pendingNextExerciseIndex = 0;
@@ -427,7 +437,8 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
     Navigator.pop(
       context,
       CircuitRunResult(
-        elapsedSeconds: _totalElapsedSeconds,
+        elapsedSeconds: _workElapsedSeconds,
+        restSeconds: _restElapsedSeconds,
         completedRounds: _completedRounds,
         isCompleted: _phase == _CircuitPhase.finished ||
             (_blockType == 'rounds' &&
@@ -455,10 +466,10 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
               _phaseTotalSeconds)
           .clamp(0.0, 1.0);
     }
-    // En fase de trabajo: mostrar progreso del tiempo transcurrido
-    final targetTotal = _targetTotalDurationSeconds;
-    if (targetTotal != null && targetTotal > 0) {
-      return (_totalElapsedSeconds / targetTotal).clamp(0.0, 1.0);
+    // En fase de trabajo: mostrar progreso del tiempo activo de ejercicio
+    final targetWork = _targetWorkDurationSeconds;
+    if (targetWork != null && targetWork > 0) {
+      return (_workElapsedSeconds / targetWork).clamp(0.0, 1.0);
     }
     // En modo Por Rondas sin límite fijo: completar el semicírculo cada 60s o por estación/ronda
     if (_timedExerciseSeconds != null && _phaseTotalSeconds > 0) {
@@ -474,10 +485,10 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
       final doneSteps = _completedRounds * _exerciseCount + _currentExerciseIndex;
       // Combinar progreso de pasos + segundos para que siempre avance visualmente
       final stepBase = doneSteps / totalSteps;
-      final pulse = ((_totalElapsedSeconds % 60) / 60.0) * (1.0 / totalSteps);
+      final pulse = ((_workElapsedSeconds % 60) / 60.0) * (1.0 / totalSteps);
       return (stepBase + pulse).clamp(0.03, 1.0);
     }
-    return ((_totalElapsedSeconds % 60) / 60.0).clamp(0.03, 1.0);
+    return ((_workElapsedSeconds % 60) / 60.0).clamp(0.03, 1.0);
   }
 
   Color _currentPhaseColor() {
@@ -498,21 +509,21 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
       case _CircuitPhase.ready:
         return '¡PREPÁRATE! INICIA EN ${_phaseRemainingSeconds}s';
       case _CircuitPhase.transitionRest:
-        return 'DESCANSO ENTRE EJERCICIOS • ${_phaseRemainingSeconds}s';
+        return 'DESCANSO EXTRA • ${_phaseRemainingSeconds}s';
       case _CircuitPhase.finished:
         return '¡CIRCUITO COMPLETADO!';
       case _CircuitPhase.work:
         if (_blockType == 'emom') {
           final totalMins = widget.block.durationMinutes ?? 20;
-          final curMin = ((_totalElapsedSeconds ~/ 60) + 1).clamp(1, totalMins);
-          return 'TRABAJO • MINUTO $curMin/$totalMins (Desc. en ${_phaseRemainingSeconds}s)';
+          final curMin = ((_workElapsedSeconds ~/ 60) + 1).clamp(1, totalMins);
+          return 'TRABAJO • MINUTO $curMin/$totalMins (Restan ${_phaseRemainingSeconds}s)';
         } else if (_blockType == 'hiit') {
           final targetR = widget.block.rounds ?? 20;
           final curR = (_completedRounds + 1).clamp(1, targetR);
           return 'SPRINT / TRABAJO • RONDA $curR/$targetR (${_phaseRemainingSeconds}s)';
         } else if (_blockType == 'amrap') {
-          final targetSecs = _targetTotalDurationSeconds ?? 900;
-          final left = (targetSecs - _totalElapsedSeconds).clamp(0, targetSecs);
+          final targetSecs = _targetWorkDurationSeconds ?? 900;
+          final left = (targetSecs - _workElapsedSeconds).clamp(0, targetSecs);
           return 'AMRAP • RONDAS: $_completedRounds  |  Restan ${_formatMMSS(left)}';
         } else {
           final targetR = widget.block.rounds ?? 4;
@@ -729,9 +740,9 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
                                               : (_phase ==
                                                       _CircuitPhase
                                                           .transitionRest
-                                                  ? 'DESCANSO'
-                                                  : 'TIEMPO TRANSCURRIDO'),
-                                          style: TextStyle(
+                                                  ? 'DESCANSO EXTRA'
+                                                  : 'TIEMPO DE EJERCICIO'),
+                                          style: const TextStyle(
                                             color: Colors.white60,
                                             fontSize: 10.5,
                                             fontWeight: FontWeight.w800,
@@ -750,13 +761,13 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
                                                     ? _formatMMSS(
                                                         _phaseRemainingSeconds)
                                                     : _formatMMSS(
-                                                        _totalElapsedSeconds)),
-                                            style: TextStyle(
+                                                        _workElapsedSeconds)),
+                                            style: const TextStyle(
                                               color: Colors.white,
                                               fontSize: 52,
                                               height: 1.05,
                                               fontWeight: FontWeight.w900,
-                                              fontFeatures: const [
+                                              fontFeatures: [
                                                 FontFeature.tabularFigures(),
                                               ],
                                             ),
@@ -765,14 +776,17 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
                                         const SizedBox(height: 4),
                                         Text(
                                           _phase == _CircuitPhase.transitionRest
-                                              ? 'Total transcurrido: ${_formatMMSS(_totalElapsedSeconds)}'
-                                              : (_targetTotalDurationSeconds !=
-                                                      null
-                                                  ? 'Meta total: ${_formatMMSS(_targetTotalDurationSeconds!)}'
-                                                  : 'Rondas completadas: $_completedRounds'),
+                                              ? 'Ejercicio: ${_formatMMSS(_workElapsedSeconds)}  •  Total: ${_formatMMSS(_totalSessionSeconds)}'
+                                              : (_phase == _CircuitPhase.finished
+                                                  ? 'Ej.: ${_formatMMSS(_workElapsedSeconds)} + Desc.: ${_formatMMSS(_restElapsedSeconds)} (${_formatMMSS(_totalSessionSeconds)})'
+                                                  : (_targetWorkDurationSeconds !=
+                                                          null
+                                                      ? 'Meta ej.: ${_formatMMSS(_targetWorkDurationSeconds!)}${_restElapsedSeconds > 0 ? '  •  +${_formatMMSS(_restElapsedSeconds)} desc.' : ''}'
+                                                      : 'Rondas: $_completedRounds${_restElapsedSeconds > 0 ? '  •  +${_formatMMSS(_restElapsedSeconds)} desc.' : ''}')),
+                                          textAlign: TextAlign.center,
                                           style: TextStyle(
                                             color: phaseColor,
-                                            fontSize: 12,
+                                            fontSize: 11.5,
                                             fontWeight: FontWeight.w700,
                                           ),
                                         ),

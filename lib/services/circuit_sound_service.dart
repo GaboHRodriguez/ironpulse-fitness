@@ -39,4 +39,10 @@ class CircuitSoundService {
   Future<void> setKeepScreenOn(bool enabled) async {
     await platform_audio.setKeepScreenOn(enabled);
   }
+
+  /// Abre el menú nativo de compartir en Android (WhatsApp, Telegram, Gmail, etc.).
+  /// Devuelve false en plataformas sin hoja nativa (Windows/Web) para usar portapapeles.
+  Future<bool> sharePlainText(String text, {String subject = 'Rutina IronPulse'}) async {
+    return platform_audio.sharePlainText(text, subject);
+  }
 }
