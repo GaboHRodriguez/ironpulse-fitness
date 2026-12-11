@@ -465,6 +465,488 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
     }
   }
 
+  Future<void> _updateRoutineBlockExercises({
+    required Routine routine,
+    required int dayIndex,
+    required int blockIndex,
+    required List<RoutineExerciseItem> updatedExercises,
+  }) async {
+    final updatedDays = <RoutineDay>[];
+    for (int d = 0; d < routine.days.length; d++) {
+      final day = routine.days[d];
+      if (d != dayIndex) {
+        updatedDays.add(day);
+        continue;
+      }
+      final blocks = List<RoutineBlock>.from(day.effectiveBlocks);
+      final targetBlk = blocks[blockIndex];
+      final reindexed = <RoutineExerciseItem>[
+        for (int i = 0; i < updatedExercises.length; i++)
+          RoutineExerciseItem(
+            exerciseId: updatedExercises[i].exerciseId,
+            orderIndex: i,
+            targetSets: updatedExercises[i].targetSets,
+            targetReps: updatedExercises[i].targetReps,
+            notes: updatedExercises[i].notes,
+            exercise: updatedExercises[i].exercise,
+          ),
+      ];
+      blocks[blockIndex] = targetBlk.copyWith(exercises: reindexed);
+      updatedDays.add(
+        RoutineDay(
+          id: day.id,
+          routineId: day.routineId,
+          dayNumber: day.dayNumber,
+          dayName: day.dayName,
+          notes: day.notes,
+          blocks: blocks,
+        ),
+      );
+    }
+
+    final updatedRoutine = routine.copyWith(days: updatedDays);
+    await DatabaseService.instance.saveRoutine(updatedRoutine);
+    await _loadRoutines();
+    widget.onDataChanged();
+  }
+
+  Future<Exercise?> _pickExerciseFromCatalog(List<Exercise> allExercises) async {
+    String query = '';
+    String selectedGroup = 'Todos';
+    return showModalBottomSheet<Exercise>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF131926),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final filtered = allExercises.where((e) {
+            final matchesGroup =
+                selectedGroup == 'Todos' || e.muscleGroup == selectedGroup;
+            final q = query.trim().toLowerCase();
+            final matchesQuery = q.isEmpty ||
+                e.name.toLowerCase().contains(q) ||
+                e.muscleGroup.toLowerCase().contains(q) ||
+                e.equipment.toLowerCase().contains(q);
+            return matchesGroup && matchesQuery;
+          }).toList();
+
+          return DraggableScrollableSheet(
+            expand: false,
+            initialChildSize: 0.82,
+            minChildSize: 0.5,
+            maxChildSize: 0.95,
+            builder: (ctx, scrollCtrl) => Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 12, 8),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Elegir Ejercicio del Catálogo',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded,
+                            color: Colors.white60),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: TextField(
+                    autofocus: false,
+                    onChanged: (v) => setSheetState(() => query = v),
+                    decoration: InputDecoration(
+                      hintText: 'Buscar ejercicio, músculo o equipo...',
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      filled: true,
+                      fillColor: const Color(0xFF0C111B),
+                      isDense: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 36,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    children: ExerciseCatalogSeed.muscleGroups.map((g) {
+                      final sel = g == selectedGroup;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: ChoiceChip(
+                          visualDensity: VisualDensity.compact,
+                          label: Text(g, style: const TextStyle(fontSize: 11.5)),
+                          selected: sel,
+                          onSelected: (_) =>
+                              setSheetState(() => selectedGroup = g),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Expanded(
+                  child: ListView.builder(
+                    controller: scrollCtrl,
+                    itemCount: filtered.length,
+                    itemBuilder: (_, idx) {
+                      final ex = filtered[idx];
+                      return ListTile(
+                        dense: true,
+                        title: Text(
+                          ex.name,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '${ex.muscleGroup} • ${ex.equipment}',
+                          style: const TextStyle(
+                              color: Colors.white60, fontSize: 11.5),
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded,
+                            color: Color(0xFFCCFF00)),
+                        onTap: () => Navigator.pop(ctx, ex),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _showEditOrAddExerciseInBlockDialog({
+    required Routine routine,
+    required int dayIndex,
+    required int blockIndex,
+    int? exerciseIndex, // null = agregar nuevo ejercicio al bloque/circuito
+  }) async {
+    final day = routine.days[dayIndex];
+    final blk = day.effectiveBlocks[blockIndex];
+    final isEdit = exerciseIndex != null;
+    final existing = isEdit ? blk.exercises[exerciseIndex] : null;
+    final allExercises = await DatabaseService.instance.getAllExercises();
+    if (!mounted) return;
+
+    Exercise? selectedEx = existing?.exercise ??
+        (existing != null
+            ? allExercises.cast<Exercise?>().firstWhere(
+                  (e) => e?.id == existing.exerciseId,
+                  orElse: () => null,
+                )
+            : null);
+
+    // Si está agregando uno nuevo, abrir primero el selector del catálogo
+    if (!isEdit) {
+      selectedEx = await _pickExerciseFromCatalog(allExercises);
+      if (selectedEx == null || !mounted) return;
+    }
+
+    final setsCtrl = TextEditingController(
+      text: (existing?.targetSets ?? (blk.isCircuit ? 1 : 3)).toString(),
+    );
+    final repsCtrl = TextEditingController(
+      text: existing?.targetReps ??
+          (blk.blockType == 'emom'
+              ? 'Minuto ${blk.exercises.length + 1}'
+              : (blk.isCircuit ? '15 reps' : '10-12')),
+    );
+    final notesCtrl = TextEditingController(text: existing?.notes ?? '');
+    final color = blockTypeColor(blk.blockType);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => AlertDialog(
+          backgroundColor: const Color(0xFF161D2B),
+          title: Row(
+            children: [
+              Icon(
+                isEdit ? Icons.edit_rounded : Icons.add_circle_outline_rounded,
+                color: color,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isEdit ? 'Modificar Ejercicio' : 'Agregar Ejercicio',
+                  style: const TextStyle(
+                      fontSize: 17, fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
+          ),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${day.dayName}  •  ${blk.name}',
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0C111B),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFF28344B)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'EJERCICIO',
+                                style: TextStyle(
+                                  color: Colors.white54,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                selectedEx?.name ??
+                                    'Ejercicio #${existing?.exerciseId ?? 0}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                              if (selectedEx != null)
+                                Text(
+                                  '${selectedEx!.muscleGroup} • ${selectedEx!.equipment}',
+                                  style: const TextStyle(
+                                    color: Colors.white60,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () async {
+                            final picked =
+                                await _pickExerciseFromCatalog(allExercises);
+                            if (picked != null) {
+                              setDlgState(() => selectedEx = picked);
+                            }
+                          },
+                          icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                          label: const Text('Cambiar'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (!blk.isCircuit) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: TextField(
+                            controller: setsCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText: 'Series',
+                              filled: true,
+                              fillColor: const Color(0xFF0C111B),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          flex: 3,
+                          child: TextField(
+                            controller: repsCtrl,
+                            decoration: InputDecoration(
+                              labelText: 'Repeticiones',
+                              hintText: 'Ej: 8-12, al fallo',
+                              filled: true,
+                              fillColor: const Color(0xFF0C111B),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ] else ...[
+                    TextField(
+                      controller: repsCtrl,
+                      decoration: InputDecoration(
+                        labelText: 'Objetivo / Estación en el circuito',
+                        hintText: 'Ej: Minuto 1, 20 reps, 30 seg, 20 metros',
+                        filled: true,
+                        fillColor: const Color(0xFF0C111B),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: notesCtrl,
+                    decoration: InputDecoration(
+                      labelText: 'Notas (opcional)',
+                      hintText: 'Ej: Pausa 2 seg abajo / carga sugerida',
+                      filled: true,
+                      fillColor: const Color(0xFF0C111B),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton.icon(
+              onPressed: selectedEx?.id == null
+                  ? null
+                  : () => Navigator.pop(ctx, true),
+              icon: const Icon(Icons.check_rounded, size: 18),
+              label: Text(isEdit ? 'Guardar' : 'Agregar'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed == true && selectedEx?.id != null) {
+      final newItem = RoutineExerciseItem(
+        exerciseId: selectedEx!.id!,
+        orderIndex: isEdit ? exerciseIndex : blk.exercises.length,
+        targetSets: blk.isCircuit
+            ? 1
+            : (int.tryParse(setsCtrl.text.trim()) ?? 3).clamp(1, 30),
+        targetReps: repsCtrl.text.trim().isEmpty ? '10' : repsCtrl.text.trim(),
+        notes: notesCtrl.text.trim(),
+        exercise: selectedEx,
+      );
+      final updatedList = List<RoutineExerciseItem>.from(blk.exercises);
+      if (isEdit) {
+        updatedList[exerciseIndex] = newItem;
+      } else {
+        updatedList.add(newItem);
+      }
+      await _updateRoutineBlockExercises(
+        routine: routine,
+        dayIndex: dayIndex,
+        blockIndex: blockIndex,
+        updatedExercises: updatedList,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isEdit
+                  ? 'Ejercicio actualizado en "${blk.name}".'
+                  : '"${selectedEx!.name}" agregado a "${blk.name}".',
+            ),
+          ),
+        );
+      }
+    }
+
+    setsCtrl.dispose();
+    repsCtrl.dispose();
+    notesCtrl.dispose();
+  }
+
+  Future<void> _confirmDeleteExerciseFromBlock({
+    required Routine routine,
+    required int dayIndex,
+    required int blockIndex,
+    required int exerciseIndex,
+  }) async {
+    final day = routine.days[dayIndex];
+    final blk = day.effectiveBlocks[blockIndex];
+    final item = blk.exercises[exerciseIndex];
+    final exName = item.exercise?.name ?? 'Ejercicio #${item.exerciseId}';
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF161D2B),
+        title: const Text('Eliminar Ejercicio'),
+        content: Text(
+          '¿Quitar "$exName" de "${blk.name}" (${day.dayName})?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      final updatedList = List<RoutineExerciseItem>.from(blk.exercises)
+        ..removeAt(exerciseIndex);
+      await _updateRoutineBlockExercises(
+        routine: routine,
+        dayIndex: dayIndex,
+        blockIndex: blockIndex,
+        updatedExercises: updatedList,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('"$exName" eliminado de "${blk.name}".'),
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> _showShareRoutineModal(Routine routine) async {
     final shareText = await RoutineShareService.exportRoutineToShareText(routine);
     if (!mounted) return;
@@ -1104,7 +1586,9 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
                             ],
                             const Divider(height: 24),
                             // Listado de días de la rutina semanal con sus Bloques y Circuitos
-                            ...routine.days.map((day) {
+                            ...routine.days.asMap().entries.map((dayEntry) {
+                              final dayIdx = dayEntry.key;
+                              final day = dayEntry.value;
                               final blocks = day.effectiveBlocks;
                               return Container(
                                 margin: const EdgeInsets.only(bottom: 12),
@@ -1176,7 +1660,9 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
                                             fontSize: 12.5),
                                       )
                                     else
-                                      ...blocks.map((blk) {
+                                      ...blocks.asMap().entries.map((blkEntry) {
+                                        final blkIdx = blkEntry.key;
+                                        final blk = blkEntry.value;
                                         final color =
                                             blockTypeColor(blk.blockType);
                                         return Container(
@@ -1238,6 +1724,33 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
                                                       ),
                                                     ),
                                                   ),
+                                                  const SizedBox(width: 4),
+                                                  InkWell(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            8),
+                                                    onTap: () =>
+                                                        _showEditOrAddExerciseInBlockDialog(
+                                                      routine: routine,
+                                                      dayIndex: dayIdx,
+                                                      blockIndex: blkIdx,
+                                                    ),
+                                                    child: Tooltip(
+                                                      message:
+                                                          'Agregar ejercicio a ${blk.name}',
+                                                      child: Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .all(4),
+                                                        child: Icon(
+                                                          Icons
+                                                              .add_circle_outline_rounded,
+                                                          size: 18,
+                                                          color: color,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
                                                 ],
                                               ),
                                               if (blk.notes.isNotEmpty) ...[
@@ -1251,69 +1764,151 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
                                                 ),
                                               ],
                                               const SizedBox(height: 6),
-                                              ...blk.exercises.map((item) {
-                                                final exName =
-                                                    item.exercise?.name ??
-                                                        'Ejercicio #${item.exerciseId}';
-                                                final eq =
-                                                    item.exercise?.equipment ??
-                                                        '';
-                                                final targetLabel = blk.isCircuit
-                                                    ? item.targetReps
-                                                    : '${item.targetSets} × ${item.targetReps}';
-                                                return Padding(
-                                                  padding: const EdgeInsets
-                                                      .symmetric(vertical: 2.5),
-                                                  child: Row(
-                                                    children: [
-                                                      Icon(
-                                                        blk.isCircuit
-                                                            ? Icons
-                                                                .radio_button_checked_rounded
-                                                            : Icons
-                                                                .bolt_rounded,
-                                                        size: 13,
-                                                        color: color,
-                                                      ),
-                                                      const SizedBox(width: 6),
-                                                      Expanded(
-                                                        child: Text(
-                                                          '$exName${eq.isNotEmpty ? " ($eq)" : ""}',
-                                                          style:
-                                                              const TextStyle(
-                                                            color: Colors.white,
-                                                            fontSize: 12.5,
+                                              if (blk.exercises.isEmpty)
+                                                const Text(
+                                                  'Sin ejercicios. Toca "+" para agregar.',
+                                                  style: TextStyle(
+                                                    color: Colors.white38,
+                                                    fontSize: 11.5,
+                                                    fontStyle: FontStyle.italic,
+                                                  ),
+                                                )
+                                              else
+                                                ...blk.exercises
+                                                    .asMap()
+                                                    .entries
+                                                    .map((exEntry) {
+                                                  final exIdx = exEntry.key;
+                                                  final item = exEntry.value;
+                                                  final exName =
+                                                      item.exercise?.name ??
+                                                          'Ejercicio #${item.exerciseId}';
+                                                  final eq =
+                                                      item.exercise?.equipment ??
+                                                          '';
+                                                  final targetLabel =
+                                                      blk.isCircuit
+                                                          ? item.targetReps
+                                                          : '${item.targetSets} × ${item.targetReps}';
+                                                  return Padding(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        vertical: 2.5),
+                                                    child: Row(
+                                                      children: [
+                                                        Icon(
+                                                          blk.isCircuit
+                                                              ? Icons
+                                                                  .radio_button_checked_rounded
+                                                              : Icons
+                                                                  .bolt_rounded,
+                                                          size: 13,
+                                                          color: color,
+                                                        ),
+                                                        const SizedBox(
+                                                            width: 6),
+                                                        Expanded(
+                                                          child: Text(
+                                                            '$exName${eq.isNotEmpty ? " ($eq)" : ""}',
+                                                            style:
+                                                                const TextStyle(
+                                                              color:
+                                                                  Colors.white,
+                                                              fontSize: 12.5,
+                                                            ),
                                                           ),
                                                         ),
-                                                      ),
-                                                      Container(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                          horizontal: 8,
-                                                          vertical: 2,
+                                                        Container(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                            horizontal: 7,
+                                                            vertical: 2,
+                                                          ),
+                                                          decoration:
+                                                              BoxDecoration(
+                                                            color:
+                                                                Colors.white10,
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        8),
+                                                          ),
+                                                          child: Text(
+                                                            targetLabel,
+                                                            style: TextStyle(
+                                                              color: color,
+                                                              fontSize: 11,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w700,
+                                                            ),
+                                                          ),
                                                         ),
-                                                        decoration:
-                                                            BoxDecoration(
-                                                          color: Colors.white10,
+                                                        const SizedBox(
+                                                            width: 4),
+                                                        InkWell(
                                                           borderRadius:
                                                               BorderRadius
                                                                   .circular(8),
-                                                        ),
-                                                        child: Text(
-                                                          targetLabel,
-                                                          style: TextStyle(
-                                                            color: color,
-                                                            fontSize: 11.5,
-                                                            fontWeight:
-                                                                FontWeight.w700,
+                                                          onTap: () =>
+                                                              _showEditOrAddExerciseInBlockDialog(
+                                                            routine: routine,
+                                                            dayIndex: dayIdx,
+                                                            blockIndex: blkIdx,
+                                                            exerciseIndex:
+                                                                exIdx,
+                                                          ),
+                                                          child: const Tooltip(
+                                                            message:
+                                                                'Modificar ejercicio',
+                                                            child: Padding(
+                                                              padding:
+                                                                  EdgeInsets
+                                                                      .all(4),
+                                                              child: Icon(
+                                                                Icons
+                                                                    .edit_outlined,
+                                                                size: 16,
+                                                                color: Colors
+                                                                    .white70,
+                                                              ),
+                                                            ),
                                                           ),
                                                         ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                );
-                                              }),
+                                                        InkWell(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(8),
+                                                          onTap: () =>
+                                                              _confirmDeleteExerciseFromBlock(
+                                                            routine: routine,
+                                                            dayIndex: dayIdx,
+                                                            blockIndex: blkIdx,
+                                                            exerciseIndex:
+                                                                exIdx,
+                                                          ),
+                                                          child: const Tooltip(
+                                                            message:
+                                                                'Eliminar ejercicio',
+                                                            child: Padding(
+                                                              padding:
+                                                                  EdgeInsets
+                                                                      .all(4),
+                                                              child: Icon(
+                                                                Icons
+                                                                    .delete_outline_rounded,
+                                                                size: 16,
+                                                                color: Colors
+                                                                    .redAccent,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  );
+                                                }),
                                             ],
                                           ),
                                         );

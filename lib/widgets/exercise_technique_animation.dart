@@ -174,7 +174,7 @@ class _ExerciseTechniqueAnimationState extends State<ExerciseTechniqueAnimation>
                           ? Icons.motion_photos_on_rounded
                           : Icons.fitness_center_rounded,
                       label: _showExternalGif && _hasLocalGif
-                          ? '1. GIF Estudio'
+                          ? '1. Estudio'
                           : '1. Ejercicio 3D',
                       selected: _currentSlide == 0,
                       onTap: () => _goToSlide(0),
@@ -204,7 +204,7 @@ class _ExerciseTechniqueAnimationState extends State<ExerciseTechniqueAnimation>
                 child: Text(
                   _currentSlide == 0
                       ? (_showExternalGif && _hasLocalGif
-                          ? 'GIF Estudio ▸'
+                          ? 'Estudio ▸'
                           : 'Maniquí 3D ▸')
                       : '◂ Músculos',
                   style: const TextStyle(

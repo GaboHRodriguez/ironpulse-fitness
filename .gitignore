@@ -24,4 +24,5 @@ windows/flutter/ephemeral/
 *.apk
 .gh_cli/
 /gifs/
+/webp/
 

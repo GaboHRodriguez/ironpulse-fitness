@@ -797,16 +797,27 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     // Pausar cualquier reloj en segundo plano del bloque mientras está en pantalla completa
     setState(() => blk.circuitTimerRunning = false);
 
+    final bool isStrength = !blk.block.isCircuit;
+    final exercises = isStrength
+        ? blk.exerciseTrackers.map((e) => e.exercise).toList()
+        : blk.circuitExercises.map((e) => e.exercise).toList();
+    final routineItems = isStrength
+        ? blk.exerciseTrackers.map((e) => e.routineItem).toList()
+        : blk.circuitExercises.map((e) => e.routineItem).toList();
+    final enteredWeights = isStrength
+        ? blk.exerciseTrackers
+            .map((e) => e.sets.isNotEmpty ? e.sets.first.weightCtrl.text : '')
+            .toList()
+        : blk.circuitExercises.map((e) => e.weightCtrl.text).toList();
+
     final result = await Navigator.push<CircuitRunResult>(
       context,
       MaterialPageRoute(
         builder: (_) => CircuitPlayerScreen(
           block: blk.block,
-          exercises: blk.circuitExercises.map((e) => e.exercise).toList(),
-          routineItems:
-              blk.circuitExercises.map((e) => e.routineItem).toList(),
-          enteredWeights:
-              blk.circuitExercises.map((e) => e.weightCtrl.text).toList(),
+          exercises: exercises,
+          routineItems: routineItems,
+          enteredWeights: enteredWeights,
           weightUnit: widget.weightUnit,
           initialElapsedSeconds: blk.circuitElapsedSeconds,
           initialCompletedRounds: blk.completedRounds,
@@ -1292,6 +1303,30 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                                     ),
                                   ),
                                 ),
+                                if (blk.exerciseTrackers.isNotEmpty)
+                                  OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: const Color(0xFFCCFF00),
+                                      side: BorderSide(
+                                        color: const Color(0xFFCCFF00)
+                                            .withOpacity(0.65),
+                                      ),
+                                      visualDensity: VisualDensity.compact,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 6),
+                                    ),
+                                    onPressed: () => _openCircuitPlayer(blk),
+                                    icon: const Icon(
+                                        Icons.play_arrow_rounded,
+                                        size: 16),
+                                    label: const Text(
+                                      'Iniciar Bloque',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
                               ],
                             ),
                           ),

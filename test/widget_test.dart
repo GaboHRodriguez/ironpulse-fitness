@@ -68,12 +68,12 @@ void main() {
     expect(parsed.days.first.blocks.first.durationMinutes, 10);
   });
 
-  test('ExerciseCatalogSeed includes 136 exercises and 82 local studio GIFs', () {
+  test('ExerciseCatalogSeed includes 136 exercises and 85 local studio WebPs', () {
     final all = ExerciseCatalogSeed.initialExercises;
     expect(all.length, 136);
-    final localGifs = all
-        .where((e) => (e.externalMediaUrl ?? '').startsWith('assets/gifs/'))
+    final localWebps = all
+        .where((e) => (e.externalMediaUrl ?? '').startsWith('assets/webp/'))
         .length;
-    expect(localGifs, 82);
+    expect(localWebps, 85);
   });
 }

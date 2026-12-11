@@ -536,28 +536,239 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
     }
   }
 
+  /// Calcula distribución balanceada de filas para dividir la pantalla en N ejercicios
+  List<List<int>> _buildGridRows(int count, bool isLandscape) {
+    if (count <= 0) return const [];
+    if (count == 1) return const [
+      [0]
+    ];
+    if (count == 2) {
+      return isLandscape
+          ? const [
+              [0, 1]
+            ]
+          : const [
+              [0],
+              [1]
+            ];
+    }
+    if (count == 3) {
+      return isLandscape
+          ? const [
+              [0, 1, 2]
+            ]
+          : const [
+              [0, 1],
+              [2]
+            ];
+    }
+    if (count == 4) {
+      return const [
+        [0, 1],
+        [2, 3]
+      ];
+    }
+    if (count == 5) {
+      return isLandscape
+          ? const [
+              [0, 1, 2],
+              [3, 4]
+            ]
+          : const [
+              [0, 1],
+              [2, 3],
+              [4]
+            ];
+    }
+    final cols = isLandscape ? (count <= 6 ? 3 : 4) : (count <= 6 ? 2 : 3);
+    final rows = <List<int>>[];
+    for (int i = 0; i < count; i += cols) {
+      final end = math.min(i + cols, count);
+      rows.add([for (int k = i; k < end; k++) k]);
+    }
+    return rows;
+  }
+
+  Widget _buildExerciseGridTile({
+    required int idx,
+    required bool isHighlighted,
+    required Color phaseColor,
+  }) {
+    final ex = widget.exercises[idx];
+    final item = idx < widget.routineItems.length ? widget.routineItems[idx] : null;
+    final weight =
+        idx < widget.enteredWeights.length ? widget.enteredWeights[idx].trim() : '';
+    final url = ex.externalMediaUrl?.trim() ?? '';
+    final hasLocalAsset = url.startsWith('assets/');
+
+    return GestureDetector(
+      onTap: () {
+        if (_phase == _CircuitPhase.work && idx != _currentExerciseIndex) {
+          setState(() {
+            _enterWorkPhase(exerciseIndex: idx);
+          });
+        }
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        margin: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          color: hasLocalAsset ? Colors.white : const Color(0xFF0E1420),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isHighlighted
+                ? phaseColor
+                : Colors.white.withOpacity(0.14),
+            width: isHighlighted ? 3.0 : 1.0,
+          ),
+          boxShadow: isHighlighted
+              ? [
+                  BoxShadow(
+                    color: phaseColor.withOpacity(0.35),
+                    blurRadius: 12,
+                    spreadRadius: 1,
+                  ),
+                ]
+              : null,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Animación del ejercicio ocupando la celda completa
+            if (hasLocalAsset)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 24, 4, 26),
+                child: Image.asset(
+                  url,
+                  fit: BoxFit.contain,
+                  gaplessPlayback: true,
+                  filterQuality: FilterQuality.medium,
+                ),
+              )
+            else
+              LayoutBuilder(
+                builder: (_, box) => ExerciseTechniqueAnimation(
+                  key: ValueKey('grid_ex_${ex.id}_$idx'),
+                  exercise: ex,
+                  height: box.maxHeight,
+                  showControls: false,
+                ),
+              ),
+
+            // Atenuación muy sutil en ejercicios inactivos para destacar el activo
+            if (!isHighlighted && _exerciseCount > 1)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Container(
+                    color: Colors.black.withOpacity(0.16),
+                  ),
+                ),
+              ),
+
+            // Banda superior: número de estación + estado activo/siguiente
+            Positioned(
+              top: 6,
+              left: 6,
+              right: 6,
+              child: Row(
+                children: [
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: isHighlighted
+                          ? phaseColor
+                          : Colors.black.withOpacity(0.68),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      isHighlighted
+                          ? (_phase == _CircuitPhase.transitionRest
+                              ? '#${idx + 1} SIGUIENTE'
+                              : '#${idx + 1} EN CURSO')
+                          : '#${idx + 1}',
+                      style: TextStyle(
+                        color: isHighlighted ? Colors.black : Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  if (item != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.68),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        weight.isNotEmpty
+                            ? '${item.targetReps} • $weight ${widget.weightUnit}'
+                            : item.targetReps,
+                        style: const TextStyle(
+                          color: Color(0xFFCCFF00),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+
+            // Banda inferior translúcida con el nombre del ejercicio
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withOpacity(0.0),
+                      Colors.black.withOpacity(0.78),
+                    ],
+                  ),
+                ),
+                child: Text(
+                  ex.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: isHighlighted ? phaseColor : Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    shadows: const [
+                      Shadow(color: Colors.black, blurRadius: 4),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final phaseColor = _currentPhaseColor();
     final arcProgress = _computeArcProgress();
 
-    // Determinar qué ejercicio mostrar en la mitad inferior:
-    // En descanso de 10s, previsualizamos el SIGUIENTE ejercicio para que el atleta se prepare
+    // Determinar qué ejercicio resaltar: en descanso extra, resaltamos el SIGUIENTE
     final displayIdx = _phase == _CircuitPhase.transitionRest
         ? _pendingNextExerciseIndex
         : _currentExerciseIndex;
     final hasExercises = _exerciseCount > 0;
-    final Exercise? displayExercise = hasExercises
-        ? widget.exercises[displayIdx.clamp(0, _exerciseCount - 1)]
-        : null;
-    final RoutineExerciseItem? displayItem =
-        hasExercises && displayIdx < widget.routineItems.length
-            ? widget.routineItems[displayIdx]
-            : null;
-    final String displayWeight =
-        hasExercises && displayIdx < widget.enteredWeights.length
-            ? widget.enteredWeights[displayIdx].trim()
-            : '';
 
     return PopScope(
       canPop: false,
@@ -643,141 +854,206 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
             ),
           ],
         ),
-        body: Column(
+        body: Stack(
           children: [
             // =================================================================
-            // MITAD SUPERIOR (50%): PERÍMETRO SEMICIRCULAR + CONTADOR CENTRAL
+            // CAPA DE FONDO: PANTALLA DIVIDIDA EN LA CANTIDAD DE EJERCICIOS
             // =================================================================
-            Expanded(
-              flex: 1,
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, 0.25),
-                    radius: 1.0,
-                    colors: [
-                      phaseColor.withOpacity(0.13),
-                      const Color(0xFF0A0E16),
-                    ],
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    // Etiqueta de fase actual (Trabajo / Descanso 10s / Prepárate)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: phaseColor.withOpacity(0.16),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: phaseColor.withOpacity(0.65),
-                        ),
+            Positioned.fill(
+              child: !hasExercises
+                  ? const Center(
+                      child: Text(
+                        'No hay ejercicios asignados a este circuito.',
+                        style: TextStyle(color: Colors.white60),
                       ),
-                      child: Row(
+                    )
+                  : LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isLandscape =
+                            constraints.maxWidth > constraints.maxHeight;
+                        final rows = _buildGridRows(_exerciseCount, isLandscape);
+                        return Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: Column(
+                            children: rows.map((rowIndices) {
+                              return Expanded(
+                                child: Row(
+                                  children: rowIndices.map((idx) {
+                                    return Expanded(
+                                      child: _buildExerciseGridTile(
+                                        idx: idx,
+                                        isHighlighted: idx ==
+                                            displayIdx.clamp(
+                                                0, _exerciseCount - 1),
+                                        phaseColor: phaseColor,
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+
+            // =================================================================
+            // CAPA CENTRAL FLOTANTE (FONDO TRANSPARENTE): RELOJ SEMICIRCULAR
+            // =================================================================
+            Center(
+              child: IgnorePointer(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final gaugeW =
+                        math.min(constraints.maxWidth * 0.84, 330.0);
+                    final gaugeH =
+                        math.min(constraints.maxHeight * 0.44, 240.0);
+                    return Container(
+                      color: Colors.transparent,
+                      width: gaugeW,
+                      child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            _phase == _CircuitPhase.transitionRest
-                                ? Icons.self_improvement_rounded
-                                : (_phase == _CircuitPhase.finished
-                                    ? Icons.emoji_events_rounded
-                                    : blockTypeIcon(_blockType)),
-                            size: 15,
-                            color: phaseColor,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              _currentPhaseLabel(),
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: phaseColor,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 12,
-                                letterSpacing: 0.4,
+                          // Píldora superior de fase actual (translúcida sobre los ejercicios)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.58),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: phaseColor.withOpacity(0.85),
+                                width: 1.2,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Perímetro semicircular + Contador en el centro del círculo
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final gaugeW = math.min(constraints.maxWidth, 340.0);
-                          final gaugeH = constraints.maxHeight;
-                          return Center(
-                            child: SizedBox(
-                              width: gaugeW,
-                              height: gaugeH,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Positioned.fill(
-                                    child: CustomPaint(
-                                      painter: _SemicircleTimerPainter(
-                                        progress: arcProgress,
-                                        activeColor: phaseColor,
-                                      ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _phase == _CircuitPhase.transitionRest
+                                      ? Icons.self_improvement_rounded
+                                      : (_phase == _CircuitPhase.finished
+                                          ? Icons.emoji_events_rounded
+                                          : blockTypeIcon(_blockType)),
+                                  size: 14,
+                                  color: phaseColor,
+                                ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    _currentPhaseLabel(),
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: phaseColor,
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 11.5,
+                                      letterSpacing: 0.3,
                                     ),
                                   ),
-                                  // Contador central del tiempo transcurrido (y cuenta regresiva si está en 10s / 3-2-1)
-                                  Padding(
-                                    padding: EdgeInsets.only(
-                                      top: gaugeH * 0.16,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          // Perímetro semicircular + Contador central 100% transparente
+                          SizedBox(
+                            width: gaugeW,
+                            height: gaugeH,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Positioned.fill(
+                                  child: CustomPaint(
+                                    painter: _SemicircleTimerPainter(
+                                      progress: arcProgress,
+                                      activeColor: phaseColor,
+                                      transparentOverlay: true,
                                     ),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
+                                  ),
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.only(top: gaugeH * 0.18),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        _phase == _CircuitPhase.ready
+                                            ? 'INICIANDO'
+                                            : (_phase ==
+                                                    _CircuitPhase.transitionRest
+                                                ? 'DESCANSO EXTRA'
+                                                : 'TIEMPO DE EJERCICIO'),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w900,
+                                          letterSpacing: 1.2,
+                                          shadows: [
+                                            Shadow(
+                                              color: Colors.black,
+                                              blurRadius: 8,
+                                            ),
+                                            Shadow(
+                                              color: Colors.black,
+                                              blurRadius: 3,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
                                           _phase == _CircuitPhase.ready
-                                              ? 'INICIANDO'
+                                              ? '00:0$_phaseRemainingSeconds'
                                               : (_phase ==
                                                       _CircuitPhase
                                                           .transitionRest
-                                                  ? 'DESCANSO EXTRA'
-                                                  : 'TIEMPO DE EJERCICIO'),
-                                          style: const TextStyle(
-                                            color: Colors.white60,
-                                            fontSize: 10.5,
-                                            fontWeight: FontWeight.w800,
-                                            letterSpacing: 1.1,
+                                                  ? _formatMMSS(
+                                                      _phaseRemainingSeconds)
+                                                  : _formatMMSS(
+                                                      _workElapsedSeconds)),
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 58,
+                                            height: 1.0,
+                                            fontWeight: FontWeight.w900,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                            shadows: [
+                                              const Shadow(
+                                                color: Colors.black,
+                                                blurRadius: 14,
+                                              ),
+                                              const Shadow(
+                                                color: Colors.black,
+                                                blurRadius: 6,
+                                              ),
+                                              Shadow(
+                                                color: phaseColor
+                                                    .withOpacity(0.55),
+                                                blurRadius: 18,
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                        const SizedBox(height: 2),
-                                        FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: Text(
-                                            _phase == _CircuitPhase.ready
-                                                ? '00:0$_phaseRemainingSeconds'
-                                                : (_phase ==
-                                                        _CircuitPhase
-                                                            .transitionRest
-                                                    ? _formatMMSS(
-                                                        _phaseRemainingSeconds)
-                                                    : _formatMMSS(
-                                                        _workElapsedSeconds)),
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 52,
-                                              height: 1.05,
-                                              fontWeight: FontWeight.w900,
-                                              fontFeatures: [
-                                                FontFeature.tabularFigures(),
-                                              ],
-                                            ),
-                                          ),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: Colors.black.withOpacity(0.55),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
-                                        const SizedBox(height: 4),
-                                        Text(
+                                        child: Text(
                                           _phase == _CircuitPhase.transitionRest
                                               ? 'Ejercicio: ${_formatMMSS(_workElapsedSeconds)}  •  Total: ${_formatMMSS(_totalSessionSeconds)}'
-                                              : (_phase == _CircuitPhase.finished
+                                              : (_phase ==
+                                                      _CircuitPhase.finished
                                                   ? 'Ej.: ${_formatMMSS(_workElapsedSeconds)} + Desc.: ${_formatMMSS(_restElapsedSeconds)} (${_formatMMSS(_totalSessionSeconds)})'
                                                   : (_targetWorkDurationSeconds !=
                                                           null
@@ -787,25 +1063,49 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
                                           style: TextStyle(
                                             color: phaseColor,
                                             fontSize: 11.5,
-                                            fontWeight: FontWeight.w700,
+                                            fontWeight: FontWeight.w800,
                                           ),
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          );
-                        },
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+
+            // =================================================================
+            // CONTROLES FLOTANTES INFERIORES (CON FONDO TRANSLÚCIDO COMPACTO)
+            // =================================================================
+            Positioned(
+              left: 10,
+              right: 10,
+              bottom: 12,
+              child: SafeArea(
+                top: false,
+                child: Center(
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.62),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.16),
                       ),
                     ),
-
-                    // Controles inferiores de la mitad superior
-                    Wrap(
+                    child: Wrap(
                       spacing: 8,
                       runSpacing: 6,
                       alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         FilledButton.icon(
                           style: FilledButton.styleFrom(
@@ -814,7 +1114,7 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
                                 : phaseColor,
                             foregroundColor: Colors.black,
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 10),
+                                horizontal: 14, vertical: 9),
                           ),
                           onPressed: _togglePlayPause,
                           icon: Icon(
@@ -823,6 +1123,7 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
                                 : (_isRunning
                                     ? Icons.pause_rounded
                                     : Icons.play_arrow_rounded),
+                            size: 18,
                           ),
                           label: Text(
                             _phase == _CircuitPhase.finished
@@ -835,24 +1136,25 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
                           FilledButton.tonalIcon(
                             style: FilledButton.styleFrom(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 10),
+                                  horizontal: 12, vertical: 9),
                             ),
                             onPressed: _advanceToNextExerciseWithRest,
                             icon: Icon(
                               _phase == _CircuitPhase.transitionRest
                                   ? Icons.skip_next_rounded
                                   : Icons.navigate_next_rounded,
+                              size: 18,
                             ),
                             label: Text(
                               _phase == _CircuitPhase.transitionRest
-                                  ? 'Saltar Descanso'
-                                  : 'Siguiente (${_transitionRestSeconds}s desc.)',
+                                  ? 'Saltar Desc.'
+                                  : 'Siguiente (${_transitionRestSeconds}s)',
                             ),
                           ),
                         IconButton(
                           tooltip: 'Reiniciar circuito',
                           icon: const Icon(Icons.replay_rounded,
-                              color: Colors.white60),
+                              color: Colors.white70),
                           onPressed: _resetCircuit,
                         ),
                         OutlinedButton.icon(
@@ -860,147 +1162,16 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
                             foregroundColor: const Color(0xFFCCFF00),
                             side: const BorderSide(color: Color(0xFFCCFF00)),
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                                horizontal: 12, vertical: 9),
                           ),
                           onPressed: _closeAndReturn,
-                          icon: const Icon(Icons.check_rounded, size: 18),
+                          icon: const Icon(Icons.check_rounded, size: 17),
                           label: const Text('Finalizar'),
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-
-            // Separador luminoso central dividiendo exactamente las dos mitades
-            Container(
-              height: 2,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.transparent,
-                    phaseColor.withOpacity(0.8),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-
-            // =================================================================
-            // MITAD INFERIOR (50%): NOMBRE DE LA ACTIVIDAD + ANIMACIÓN 3D
-            // =================================================================
-            Expanded(
-              flex: 1,
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                color: const Color(0xFF0E1420),
-                child: displayExercise == null
-                    ? const Center(
-                        child: Text(
-                          'No hay ejercicios asignados a este circuito.',
-                          style: TextStyle(color: Colors.white60),
-                        ),
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Encabezado de la actividad actual (o siguiente durante el descanso de 10s)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: phaseColor.withOpacity(0.18),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: phaseColor.withOpacity(0.6),
-                                  ),
-                                ),
-                                child: Text(
-                                  _phase == _CircuitPhase.transitionRest
-                                      ? 'A CONTINUACIÓN (${displayIdx + 1}/$_exerciseCount)'
-                                      : 'ACTIVIDAD ${displayIdx + 1}/$_exerciseCount',
-                                  style: TextStyle(
-                                    color: phaseColor,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              if (displayItem != null)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white10,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    displayItem.targetReps,
-                                    style: const TextStyle(
-                                      color: Color(0xFFCCFF00),
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                              if (displayWeight.isNotEmpty) ...[
-                                const SizedBox(width: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF00E5FF)
-                                        .withOpacity(0.15),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    '$displayWeight ${widget.weightUnit}',
-                                    style: const TextStyle(
-                                      color: Color(0xFF00E5FF),
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            displayExercise.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 19,
-                              fontWeight: FontWeight.w900,
-                              height: 1.15,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          // Animación 3D del ejercicio ocupando todo el resto de la mitad inferior
-                          Expanded(
-                            child: LayoutBuilder(
-                              builder: (ctx, box) {
-                                return ExerciseTechniqueAnimation(
-                                  key: ValueKey(
-                                      'circuit_ex_${displayExercise.id}_${displayExercise.name}'),
-                                  exercise: displayExercise,
-                                  height: box.maxHeight,
-                                  showControls: true,
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
               ),
             ),
           ],
@@ -1014,10 +1185,12 @@ class _CircuitPlayerScreenState extends State<CircuitPlayerScreen>
 class _SemicircleTimerPainter extends CustomPainter {
   final double progress; // 0.0 -> 1.0
   final Color activeColor;
+  final bool transparentOverlay;
 
   _SemicircleTimerPainter({
     required this.progress,
     required this.activeColor,
+    this.transparentOverlay = false,
   });
 
   @override
@@ -1034,8 +1207,10 @@ class _SemicircleTimerPainter extends CustomPainter {
 
     // 1. Marcas de graduación alrededor del perímetro exterior
     final tickPaint = Paint()
-      ..color = Colors.white24
-      ..strokeWidth = 1.6
+      ..color = transparentOverlay
+          ? Colors.black.withOpacity(0.45)
+          : Colors.white24
+      ..strokeWidth = 2.0
       ..strokeCap = StrokeCap.round;
     const int tickCount = 24;
     for (int i = 0; i <= tickCount; i++) {
@@ -1048,21 +1223,36 @@ class _SemicircleTimerPainter extends CustomPainter {
         Offset(center.dx + math.cos(a) * rOut, center.dy + math.sin(a) * rOut),
         isMajor
             ? (Paint()
-              ..color = activeColor.withOpacity(0.55)
-              ..strokeWidth = 2.2
+              ..color = activeColor.withOpacity(0.85)
+              ..strokeWidth = 2.6
               ..strokeCap = StrokeCap.round)
             : tickPaint,
       );
     }
 
-    // 2. Pista semicircular de fondo
+    // 2. Pista semicircular de fondo (con halo oscuro sutil si flota sobre fondo transparente)
+    if (transparentOverlay) {
+      canvas.drawArc(
+        rect,
+        startAngle,
+        totalSweep,
+        false,
+        Paint()
+          ..color = Colors.black.withOpacity(0.48)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeW + 5
+          ..strokeCap = StrokeCap.round,
+      );
+    }
     canvas.drawArc(
       rect,
       startAngle,
       totalSweep,
       false,
       Paint()
-        ..color = const Color(0xFF1D273B)
+        ..color = transparentOverlay
+            ? Colors.black.withOpacity(0.32)
+            : const Color(0xFF1D273B)
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeW
         ..strokeCap = StrokeCap.round,
@@ -1079,7 +1269,7 @@ class _SemicircleTimerPainter extends CustomPainter {
         sweep,
         false,
         Paint()
-          ..color = activeColor.withOpacity(0.32)
+          ..color = activeColor.withOpacity(0.38)
           ..style = PaintingStyle.stroke
           ..strokeWidth = strokeW + 8
           ..strokeCap = StrokeCap.round
@@ -1097,7 +1287,7 @@ class _SemicircleTimerPainter extends CustomPainter {
             startAngle: startAngle,
             endAngle: startAngle + totalSweep,
             colors: [
-              activeColor.withOpacity(0.65),
+              activeColor.withOpacity(0.75),
               activeColor,
               Colors.white,
             ],
@@ -1114,7 +1304,9 @@ class _SemicircleTimerPainter extends CustomPainter {
         center.dx + math.cos(tipAngle) * radius,
         center.dy + math.sin(tipAngle) * radius,
       );
-      canvas.drawCircle(tip, strokeW * 0.56, Paint()..color = Colors.white);
+      canvas.drawCircle(
+          tip, strokeW * 0.62, Paint()..color = Colors.black.withOpacity(0.45));
+      canvas.drawCircle(tip, strokeW * 0.54, Paint()..color = Colors.white);
       canvas.drawCircle(
         tip,
         strokeW * 0.32,
@@ -1126,6 +1318,7 @@ class _SemicircleTimerPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SemicircleTimerPainter oldDelegate) {
     return oldDelegate.progress != progress ||
-        oldDelegate.activeColor != activeColor;
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.transparentOverlay != transparentOverlay;
   }
 }

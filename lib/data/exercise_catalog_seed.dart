@@ -48,7 +48,7 @@ class ExerciseCatalogSeed {
           '5. Exhala y empuja la barra con fuerza hacia arriba hasta extender los brazos sin bloquear bruscamente los codos.',
       commonMistakes:
           'Abrir los codos a 90° (riesgo para el manguito rotador), rebotar la barra en el pecho o despegar los glúteos del banco.',
-      externalMediaUrl: 'assets/gifs/barbell_bench_press.gif',
+      externalMediaUrl: 'assets/webp/barbell_bench_press.webp',
     ),
     Exercise(
       name: 'Press de Banca Plano con Mancuernas',
@@ -64,7 +64,7 @@ class ExerciseCatalogSeed {
           '4. Empuja hacia arriba convergiendo ligeramente sin chocar las mancuernas arriba.',
       commonMistakes:
           'Chocar las mancuernas con fuerza en la cima perdiendo tensión en el pectoral o bajar con las muñecas dobladas.',
-      externalMediaUrl: 'assets/gifs/dumbbell_bench_press.gif',
+      externalMediaUrl: 'assets/webp/dumbbell_bench_press.webp',
     ),
     Exercise(
       name: 'Press Inclinado con Barra',
@@ -124,7 +124,7 @@ class ExerciseCatalogSeed {
           '3. Empuja las palancas hacia adelante exhalando y regresa lento sin que las placas choquen.',
       commonMistakes:
           'Adelantar los hombros al final del empuje quitando tensión al pectoral.',
-      externalMediaUrl: 'assets/gifs/chest_press_machine.gif',
+      externalMediaUrl: 'assets/webp/chest_press_machine.webp',
     ),
     Exercise(
       name: 'Press Inclinado en Multipower (Máquina Smith)',
@@ -154,7 +154,7 @@ class ExerciseCatalogSeed {
           '4. Cierra el arco usando el pecho para volver arriba.',
       commonMistakes:
           'Convertir el ejercicio en un press doblando demasiado los codos o bajar más allá de la capacidad articular del hombro.',
-      externalMediaUrl: 'assets/gifs/dumbbell_fly.gif',
+      externalMediaUrl: 'assets/webp/dumbbell_fly.webp',
     ),
     Exercise(
       name: 'Cruce de Poleas Altas (Cable Crossover)',
@@ -169,7 +169,7 @@ class ExerciseCatalogSeed {
           '3. Lleva las manos en arco hacia abajo y al centro hasta que se junten frente a la cadera, apretando 1 segundo.',
       commonMistakes:
           'Balancear el cuerpo para mover más peso o empujar con los tríceps en lugar de aducir los brazos.',
-      externalMediaUrl: 'assets/gifs/cable_crossover.gif',
+      externalMediaUrl: 'assets/webp/cable_crossover.webp',
     ),
     Exercise(
       name: 'Cruce de Poleas Bajas (Ascendente para Pecho Superior)',
@@ -198,7 +198,7 @@ class ExerciseCatalogSeed {
           '3. Regresa despacio hasta sentir el estiramiento del pectoral.',
       commonMistakes:
           'Encoger los trapecios o despegar la espalda del respaldo.',
-      externalMediaUrl: 'assets/gifs/pec_deck.gif',
+      externalMediaUrl: 'assets/webp/pec_deck.webp',
     ),
     Exercise(
       name: 'Fondos en Paralelas para Pecho (Dips)',
@@ -213,7 +213,7 @@ class ExerciseCatalogSeed {
           '3. Empuja con fuerza manteniendo la inclinación para enfatizar el pectoral inferior.',
       commonMistakes:
           'Mantener el torso totalmente vertical (enfatiza solo tríceps) o bajar con rebote brusco.',
-      externalMediaUrl: 'assets/gifs/chest_dips.gif',
+      externalMediaUrl: 'assets/webp/chest_dips.webp',
     ),
     Exercise(
       name: 'Flexiones de Brazos (Push-Ups)',
@@ -228,7 +228,7 @@ class ExerciseCatalogSeed {
           '3. Empuja el suelo hasta extender los brazos manteniendo el abdomen y glúteos contraídos.',
       commonMistakes:
           'Dejar caer la cadera arqueando la zona lumbar o levantar demasiado los glúteos.',
-      externalMediaUrl: 'assets/gifs/push_ups.gif',
+      externalMediaUrl: 'assets/webp/push_ups.webp',
     ),
 
     // =========================================================================
@@ -248,7 +248,7 @@ class ExerciseCatalogSeed {
           '4. Baja de forma controlada hasta extender los brazos por completo.',
       commonMistakes:
           'Balancear las piernas (kipping involuntario), acortar el recorrido a la mitad o encoger los hombros.',
-      externalMediaUrl: 'assets/gifs/pull_ups.gif',
+      externalMediaUrl: 'assets/webp/pull_ups.webp',
     ),
     Exercise(
       name: 'Jalón al Pecho en Polea Alta (Agarre Ancho)',
@@ -264,7 +264,7 @@ class ExerciseCatalogSeed {
           '4. Controla la subida sintiendo cómo se estiran los dorsales.',
       commonMistakes:
           'Tirar de la barra tras la nuca (lesivo para cervicales y hombros) o columpiarse hacia atrás con la espalda baja.',
-      externalMediaUrl: 'assets/gifs/lat_pulldown.gif',
+      externalMediaUrl: 'assets/webp/lat_pulldown.webp',
     ),
     Exercise(
       name: 'Jalón al Pecho con Agarre Neutro / Triángulo (Close-Grip)',
@@ -293,7 +293,7 @@ class ExerciseCatalogSeed {
           '3. Junta las escápulas arriba y baja la barra sin perder la postura lumbar.',
       commonMistakes:
           'Redondear la espalda baja o levantarse excesivamente convirtiéndolo en un encogimiento con impulso.',
-      externalMediaUrl: 'assets/gifs/barbell_row.gif',
+      externalMediaUrl: 'assets/webp/barbell_row.webp',
     ),
     Exercise(
       name: 'Remo Pendlay con Barra',
@@ -322,7 +322,7 @@ class ExerciseCatalogSeed {
           '3. Desciende estirando el dorsal sin rotar excesivamente el tronco.',
       commonMistakes:
           'Tirar recto hacia el hombro trabajando solo el bíceps o girar violentamente el torso.',
-      externalMediaUrl: 'assets/gifs/single_arm_db_row.gif',
+      externalMediaUrl: 'assets/webp/single_arm_db_row.webp',
     ),
     Exercise(
       name: 'Remo en Polea Baja Sentado (Gironda)',
@@ -337,7 +337,7 @@ class ExerciseCatalogSeed {
           '3. Extiende los brazos de regreso manteniendo la columna neutra.',
       commonMistakes:
           'Balancear el tronco adelante y atrás usando la inercia lumbar en cada repetición.',
-      externalMediaUrl: 'assets/gifs/seated_cable_row.gif',
+      externalMediaUrl: 'assets/webp/seated_cable_row.webp',
     ),
     Exercise(
       name: 'Remo en Barra T o Máquina con Apoyo al Pecho',
@@ -352,7 +352,7 @@ class ExerciseCatalogSeed {
           '3. Pausa medio segundo en la contracción y baja lento.',
       commonMistakes:
           'Despegar el pecho del soporte para tirar con impulso.',
-      externalMediaUrl: 'assets/gifs/tbar_row.gif',
+      externalMediaUrl: 'assets/webp/tbar_row.webp',
     ),
     Exercise(
       name: 'Pull-Over en Polea Alta con Brazos Rectos',
@@ -367,7 +367,7 @@ class ExerciseCatalogSeed {
           '3. Siente la contracción pura del dorsal sin involucrar los bíceps y sube con control.',
       commonMistakes:
           'Flexionar y extender los codos convirtiendo el ejercicio en una extensión de tríceps.',
-      externalMediaUrl: 'assets/gifs/straight_arm_pulldown.gif',
+      externalMediaUrl: 'assets/webp/straight_arm_pulldown.webp',
     ),
     Exercise(
       name: 'Encogimientos de Hombros con Mancuernas o Barra (Shrugs)',
@@ -382,7 +382,7 @@ class ExerciseCatalogSeed {
           '3. Baja lentamente dejando estirar el trapecio.',
       commonMistakes:
           'Hacer círculos con los hombros (no aporta beneficio y sobrecarga la articulación) o doblar los codos.',
-      externalMediaUrl: 'assets/gifs/dumbbell_shrugs.gif',
+      externalMediaUrl: 'assets/webp/dumbbell_shrugs.webp',
     ),
 
     // =========================================================================
@@ -402,7 +402,7 @@ class ExerciseCatalogSeed {
           '4. Baja con control hasta las clavículas.',
       commonMistakes:
           'Hiperextender la espalda baja como si fuera un press inclinado o dejar los codos abiertos hacia atrás.',
-      externalMediaUrl: 'assets/gifs/overhead_press.gif',
+      externalMediaUrl: 'assets/webp/overhead_press.webp',
     ),
     Exercise(
       name: 'Press de Hombros Sentado con Mancuernas',
@@ -417,7 +417,7 @@ class ExerciseCatalogSeed {
           '3. Empuja las mancuernas hacia arriba hasta casi tocarse y baja de manera fluida.',
       commonMistakes:
           'Bajar solo hasta la mitad o chocar fuertemente las mancuernas arriba.',
-      externalMediaUrl: 'assets/gifs/dumbbell_shoulder_press.gif',
+      externalMediaUrl: 'assets/webp/dumbbell_shoulder_press.webp',
     ),
     Exercise(
       name: 'Press Arnold con Mancuernas',
@@ -432,7 +432,7 @@ class ExerciseCatalogSeed {
           '3. Invierte el giro suavemente al descender.',
       commonMistakes:
           'Hacer el giro de forma brusca abajo sin coordinarlo con el empuje vertical.',
-      externalMediaUrl: 'assets/gifs/arnold_press.gif',
+      externalMediaUrl: 'assets/webp/arnold_press.webp',
     ),
     Exercise(
       name: 'Press de Hombros en Máquina',
@@ -460,7 +460,7 @@ class ExerciseCatalogSeed {
           '3. Sube hasta la línea de los hombros con los codos liderando el movimiento y baja lento.',
       commonMistakes:
           'Usar demasiado peso balanceando la espalda o encoger los trapecios hacia las orejas.',
-      externalMediaUrl: 'assets/gifs/lateral_raises.gif',
+      externalMediaUrl: 'assets/webp/lateral_raises.webp',
     ),
     Exercise(
       name: 'Elevaciones Laterales en Polea Baja (Unilateral)',
@@ -475,7 +475,7 @@ class ExerciseCatalogSeed {
           '3. Haz una breve pausa arriba y desciende en 2-3 segundos.',
       commonMistakes:
           'Dejarse arrastrar por el cable en la bajada.',
-      externalMediaUrl: 'assets/gifs/cable_lateral_raise.gif',
+      externalMediaUrl: 'assets/webp/cable_lateral_raise.webp',
     ),
     Exercise(
       name: 'Pájaros con Mancuernas (Elevaciones Posteriores Inclinado)',
@@ -490,7 +490,7 @@ class ExerciseCatalogSeed {
           '3. Evita juntar las escápulas en exceso para que el deltoides posterior lleve el protagonismo.',
       commonMistakes:
           'Levantar el tronco en cada repetición o tirar hacia las caderas como un remo.',
-      externalMediaUrl: 'assets/gifs/rear_delt_fly.gif',
+      externalMediaUrl: 'assets/webp/rear_delt_fly.webp',
     ),
     Exercise(
       name: 'Face Pull en Polea con Soga (Tirón a la Cara)',
@@ -505,7 +505,7 @@ class ExerciseCatalogSeed {
           '3. Sostén 1 segundo atrás y regresa con control.',
       commonMistakes:
           'Cargar demasiado peso e inclinarse hacia atrás tirando hacia el pecho en lugar de hacia la cara.',
-      externalMediaUrl: 'assets/gifs/face_pull.gif',
+      externalMediaUrl: 'assets/webp/face_pull.webp',
     ),
     Exercise(
       name: 'Elevaciones Frontales con Mancuernas o Barra',
@@ -540,7 +540,7 @@ class ExerciseCatalogSeed {
           '5. Empuja el suelo con toda la planta del pie para subir.',
       commonMistakes:
           'Colapso de rodillas hacia adentro (valgo de rodilla), levantar los talones o redondear la zona lumbar abajo (butt wink excesivo).',
-      externalMediaUrl: 'assets/gifs/barbell_back_squat.gif',
+      externalMediaUrl: 'assets/webp/barbell_back_squat.webp',
     ),
     Exercise(
       name: 'Sentadilla Frontal con Barra (Front Squat)',
@@ -583,7 +583,7 @@ class ExerciseCatalogSeed {
           '4. Empuja la plataforma hacia arriba.',
       commonMistakes:
           'Despegar los glúteos del respaldo en la parte baja o rebotar en el fondo.',
-      externalMediaUrl: 'assets/gifs/hack_squat.gif',
+      externalMediaUrl: 'assets/webp/hack_squat.webp',
     ),
     Exercise(
       name: 'Prensa de Piernas 45° (Leg Press)',
@@ -599,7 +599,7 @@ class ExerciseCatalogSeed {
           '4. Empuja con fuerza sin llegar a trabar por completo las rodillas (hiperextensión).',
       commonMistakes:
           'Bloquear las rodillas con cargas pesadas (muy peligroso) o empujar ayudándose con las manos en las rodillas.',
-      externalMediaUrl: 'assets/gifs/leg_press.gif',
+      externalMediaUrl: 'assets/webp/leg_press.webp',
     ),
     Exercise(
       name: 'Sentadilla Búlgara con Mancuernas o Barra',
@@ -614,7 +614,7 @@ class ExerciseCatalogSeed {
           '3. Baja hasta que la rodilla trasera quede cerca del suelo y empuja con la pierna delantera.',
       commonMistakes:
           'Hacer fuerza con la pierna trasera apoyada en el banco en vez de concentrar el 90% del peso en la delantera.',
-      externalMediaUrl: 'assets/gifs/bulgarian_split_squat.gif',
+      externalMediaUrl: 'assets/webp/bulgarian_split_squat.webp',
     ),
     Exercise(
       name: 'Zancadas / Estocadas con Mancuernas o Barra (Lunges)',
@@ -629,7 +629,7 @@ class ExerciseCatalogSeed {
           '3. Impúlsate con el talón delantero para volver o avanzar al siguiente paso.',
       commonMistakes:
           'Caminar en línea recta como en una cuerda floja (pierdes equilibrio); mantén los pies al ancho de caderas.',
-      externalMediaUrl: 'assets/gifs/dumbbell_lunges.gif',
+      externalMediaUrl: 'assets/webp/dumbbell_lunges.webp',
     ),
     Exercise(
       name: 'Extensiones de Cuádriceps en Máquina (Leg Extension)',
@@ -644,7 +644,7 @@ class ExerciseCatalogSeed {
           '3. Extiende las piernas por completo, sostén 1 segundo apretando los cuádriceps arriba y baja lento.',
       commonMistakes:
           'Patear el peso con impulso y levantar los glúteos del asiento.',
-      externalMediaUrl: 'assets/gifs/leg_extension.gif',
+      externalMediaUrl: 'assets/webp/leg_extension.webp',
     ),
     Exercise(
       name: 'Sentadilla Goblet con Mancuerna o Kettlebell',
@@ -673,7 +673,7 @@ class ExerciseCatalogSeed {
           '3. Mantén las manos a los costados o cruzadas en el pecho (sin apoyarte en los muslos) y sostén la contracción isométrica durante el tiempo objetivo.',
       commonMistakes:
           'Empujar los muslos con las manos quitando carga a los cuádriceps o dejar que las rodillas sobrepasen en exceso la punta de los pies.',
-      externalMediaUrl: 'assets/gifs/wall_sit.gif',
+      externalMediaUrl: 'assets/webp/wall_sit.webp',
     ),
     Exercise(
       name: 'Sentadillas con Empuje (Thrusters con Mancuernas o Barra)',
@@ -689,7 +689,7 @@ class ExerciseCatalogSeed {
           '4. Baja el peso a los hombros controladamente mientras encadenas la siguiente sentadilla.',
       commonMistakes:
           'Separar la sentadilla y el press militar en dos movimientos desconectados perdiendo la transferencia de potencia de las piernas.',
-      externalMediaUrl: 'assets/gifs/thrusters.gif',
+      externalMediaUrl: 'assets/webp/thrusters.webp',
     ),
 
     // =========================================================================
@@ -709,7 +709,7 @@ class ExerciseCatalogSeed {
           '4. Empuja el suelo con las piernas mientras extiendes cadera y rodillas al unísono con la barra pegada al cuerpo.',
       commonMistakes:
           'Arquear la espalda baja ("perro asustado"), despegar la barra de las piernas o hiperextender la columna al final.',
-      externalMediaUrl: 'assets/gifs/barbell_deadlift.gif',
+      externalMediaUrl: 'assets/webp/barbell_deadlift.webp',
     ),
     Exercise(
       name: 'Peso Muerto Rumano con Barra (RDL)',
@@ -740,7 +740,7 @@ class ExerciseCatalogSeed {
           '3. Sube extendiendo la cadera con fuerza.',
       commonMistakes:
           'Alejar las mancuernas hacia adelante sobrecargando los lumbares.',
-      externalMediaUrl: 'assets/gifs/dumbbell_rdl.gif',
+      externalMediaUrl: 'assets/webp/dumbbell_rdl.webp',
     ),
     Exercise(
       name: 'Hip Thrust con Barra (Empuje de Cadera)',
@@ -755,7 +755,7 @@ class ExerciseCatalogSeed {
           '3. Empuja con los talones elevando la cadera hasta quedar paralelo al suelo, mantén la mirada al frente (mentón recogido) y aprieta fuerte los glúteos 1-2 segundos.',
       commonMistakes:
           'Arquear la espalda baja mirando al techo en vez de hacer retroversión pélvica arriba.',
-      externalMediaUrl: 'assets/gifs/hip_thrust.gif',
+      externalMediaUrl: 'assets/webp/hip_thrust.webp',
     ),
     Exercise(
       name: 'Camilla de Isquios / Curl Femoral Tumbado (Lying Leg Curl)',
@@ -770,7 +770,7 @@ class ExerciseCatalogSeed {
           '3. Flexiona las rodillas llevando el rodillo hacia los glúteos, aprieta 1 segundo arriba y baja controlado en 2-3 segundos.',
       commonMistakes:
           'Levantar la cadera de la camilla al subir el peso quitando tensión a los isquiotibiales y sobrecargando la zona lumbar.',
-      externalMediaUrl: 'assets/gifs/lying_leg_curl.gif',
+      externalMediaUrl: 'assets/webp/lying_leg_curl.webp',
     ),
     Exercise(
       name: 'Swing con Pesa Rusa o Mancuerna (Kettlebell Swing)',
@@ -786,7 +786,7 @@ class ExerciseCatalogSeed {
           '4. Deja que la pesa vuelva a bajar en péndulo y encadena la siguiente bisagra cuando tus antebrazos toquen la pelvis.',
       commonMistakes:
           'Hacer una sentadilla en lugar de una bisagra de cadera, o levantar la pesa haciendo fuerza con los hombros en vez de impulsarla con los glúteos.',
-      externalMediaUrl: 'assets/gifs/kettlebell_swing.gif',
+      externalMediaUrl: 'assets/webp/kettlebell_swing.webp',
     ),
     Exercise(
       name: 'Curl Femoral Sentado en Máquina (Seated Leg Curl)',
@@ -801,7 +801,7 @@ class ExerciseCatalogSeed {
           '3. Retorna lentamente aprovechando el estiramiento completo.',
       commonMistakes:
           'No ajustar el tope de los muslos permitiendo que las piernas se levanten.',
-      externalMediaUrl: 'assets/gifs/seated_leg_curl.gif',
+      externalMediaUrl: 'assets/webp/seated_leg_curl.webp',
     ),
     Exercise(
       name: 'Patada de Glúteo en Polea Baja (Cable Kickback)',
@@ -816,7 +816,7 @@ class ExerciseCatalogSeed {
           '3. Regresa con control.',
       commonMistakes:
           'Patear demasiado alto doblando la columna lumbar.',
-      externalMediaUrl: 'assets/gifs/cable_glute_kickback.gif',
+      externalMediaUrl: 'assets/webp/cable_glute_kickback.webp',
     ),
     Exercise(
       name: 'Abducción de Cadera en Máquina Sentado',
@@ -830,7 +830,7 @@ class ExerciseCatalogSeed {
           '2. Abre las piernas hacia afuera empujando con las caderas, sostén 1 segundo y cierra despacio.',
       commonMistakes:
           'Hacer repeticiones cortas y rebotadas sin controlar el cierre.',
-      externalMediaUrl: 'assets/gifs/hip_abduction.gif',
+      externalMediaUrl: 'assets/webp/hip_abduction.webp',
     ),
 
     // =========================================================================
@@ -849,7 +849,7 @@ class ExerciseCatalogSeed {
           '3. Flexiona los codos subiendo la barra en arco hasta la altura del pecho, aprieta los bíceps y baja lento hasta estirar el brazo.',
       commonMistakes:
           'Balancear la espalda hacia atrás para impulsar la barra o adelantar exageradamente los codos.',
-      externalMediaUrl: 'assets/gifs/barbell_bicep_curl.gif',
+      externalMediaUrl: 'assets/webp/barbell_bicep_curl.webp',
     ),
     Exercise(
       name: 'Curl de Bíceps con Barra EZ (Barra W)',
@@ -864,7 +864,7 @@ class ExerciseCatalogSeed {
           '3. Controla la bajada en 2-3 segundos.',
       commonMistakes:
           'Dejar caer la barra sin control en la fase excéntrica.',
-      externalMediaUrl: 'assets/gifs/ez_bar_curl.gif',
+      externalMediaUrl: 'assets/webp/ez_bar_curl.webp',
     ),
     Exercise(
       name: 'Curl Alterno o Simultáneo con Mancuernas (Con Supinación)',
@@ -879,7 +879,7 @@ class ExerciseCatalogSeed {
           '3. Baja controlando el giro de regreso.',
       commonMistakes:
           'Rotar el hombro y el tronco para subir una mancuerna tras otra.',
-      externalMediaUrl: 'assets/gifs/dumbbell_bicep_curl.gif',
+      externalMediaUrl: 'assets/webp/dumbbell_bicep_curl.webp',
     ),
     Exercise(
       name: 'Curl Martillo con Mancuernas (Hammer Curl)',
@@ -909,7 +909,7 @@ class ExerciseCatalogSeed {
           '3. Baja hasta extender el codo por completo.',
       commonMistakes:
           'Llevar los codos hacia adelante al iniciar la subida perdiendo la ventaja del banco inclinado.',
-      externalMediaUrl: 'assets/gifs/incline_db_curl.gif',
+      externalMediaUrl: 'assets/webp/incline_db_curl.webp',
     ),
     Exercise(
       name: 'Curl Predicador en Banco Scott (Barra EZ o Máquina)',
@@ -924,7 +924,7 @@ class ExerciseCatalogSeed {
           '3. Sube sin despegar los codos del acolchado.',
       commonMistakes:
           'Levantar el cuerpo del asiento o soltar la tensión de golpe en la parte más baja.',
-      externalMediaUrl: 'assets/gifs/preacher_curl.gif',
+      externalMediaUrl: 'assets/webp/preacher_curl.webp',
     ),
     Exercise(
       name: 'Curl de Bíceps en Polea Baja (Barra o Cuerda)',
@@ -939,7 +939,7 @@ class ExerciseCatalogSeed {
           '3. Aprovecha la tensión continua del cable en todo el rango.',
       commonMistakes:
           'Pararse demasiado lejos de la polea o encorvar los hombros.',
-      externalMediaUrl: 'assets/gifs/cable_bicep_curl.gif',
+      externalMediaUrl: 'assets/webp/cable_bicep_curl.webp',
     ),
     Exercise(
       name: 'Curl Bayesian en Polea (De Espaldas al Cable)',
@@ -971,7 +971,7 @@ class ExerciseCatalogSeed {
           '3. Al llegar al final del recorrido, separa las puntas de la cuerda hacia afuera apretando el tríceps 1 segundo.',
       commonMistakes:
           'Subir y bajar los codos usando el pecho y los dorsales para empujar la cuerda.',
-      externalMediaUrl: 'assets/gifs/tricep_rope_pushdown.gif',
+      externalMediaUrl: 'assets/webp/tricep_rope_pushdown.webp',
     ),
     Exercise(
       name: 'Extensión de Tríceps en Polea Alta con Barra Recta o V',
@@ -1001,7 +1001,7 @@ class ExerciseCatalogSeed {
           '4. Extiende los codos volviendo a la posición inicial sin abrirlos hacia afuera.',
       commonMistakes:
           'Abrir los codos lateralmente o mover los brazos como un pull-over.',
-      externalMediaUrl: 'assets/gifs/skullcrushers.gif',
+      externalMediaUrl: 'assets/webp/skullcrushers.webp',
     ),
     Exercise(
       name: 'Extensión de Tríceps Tras Nuca con Mancuerna o en Polea (Overhead)',
@@ -1016,7 +1016,7 @@ class ExerciseCatalogSeed {
           '3. Baja el peso detrás de la nuca flexionando los codos al máximo y extiende hacia el techo.',
       commonMistakes:
           'Arquear en exceso la columna lumbar por falta de activación abdominal.',
-      externalMediaUrl: 'assets/gifs/overhead_tricep_ext.gif',
+      externalMediaUrl: 'assets/webp/overhead_tricep_ext.webp',
     ),
     Exercise(
       name: 'Press de Banca con Agarre Cerrado (Close-Grip Bench Press)',
@@ -1031,7 +1031,7 @@ class ExerciseCatalogSeed {
           '3. Empuja con fuerza concentrándote en extender los codos con los tríceps.',
       commonMistakes:
           'Juntar las manos a 5 cm dañando las muñecas o abrir los codos como un press convencional.',
-      externalMediaUrl: 'assets/gifs/close_grip_bench.gif',
+      externalMediaUrl: 'assets/webp/close_grip_bench.webp',
     ),
     Exercise(
       name: 'Fondos entre Bancos o en Máquina de Fondos Sentado (Dip Machine)',
@@ -1063,7 +1063,7 @@ class ExerciseCatalogSeed {
           '3. Exhala todo el aire abajo apretando el abdomen y sube estirando vértebra por vértebra.',
       commonMistakes:
           'Sentarse sobre los talones moviendo la cadera con la espalda recta en vez de flexionar la columna.',
-      externalMediaUrl: 'assets/gifs/cable_crunch.gif',
+      externalMediaUrl: 'assets/webp/cable_crunch.webp',
     ),
     Exercise(
       name: 'Elevación de Piernas Colgado en Barra o Silla Romana',
@@ -1078,7 +1078,7 @@ class ExerciseCatalogSeed {
           '3. Baja lentamente evitando cualquier balanceo del cuerpo.',
       commonMistakes:
           'Subir las piernas solo hasta los 90° sin bascular la pelvis (trabaja solo el psoas ilíaco).',
-      externalMediaUrl: 'assets/gifs/hanging_leg_raise.gif',
+      externalMediaUrl: 'assets/webp/hanging_leg_raise.webp',
     ),
     Exercise(
       name: 'Plancha Isométrica (Plank Abdominal)',
@@ -1093,7 +1093,7 @@ class ExerciseCatalogSeed {
           '3. Mantén la postura isométrica sin mover la cadera mientras respiras de manera constante.',
       commonMistakes:
           'Dejar caer la zona lumbar arqueando la espalda o subir los glúteos formando una carpa.',
-      externalMediaUrl: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/plank.gif',
+      externalMediaUrl: 'assets/webp/plank.webp',
     ),
 
     // =========================================================================
@@ -1112,7 +1112,7 @@ class ExerciseCatalogSeed {
           '3. Sube en puntas de pie al máximo y mantén 1-2 segundos arriba en cada repetición.',
       commonMistakes:
           'Rebotar rápido a mitad de recorrido; el tendón de Aquiles es elástico y requiere pausas arriba y abajo para estimular el músculo.',
-      externalMediaUrl: 'assets/gifs/standing_calf_raise.gif',
+      externalMediaUrl: 'assets/webp/standing_calf_raise.webp',
     ),
     Exercise(
       name: 'Elevación de Talones Sentado en Máquina (Sóleo)',
@@ -1127,7 +1127,7 @@ class ExerciseCatalogSeed {
           '3. Eleva los talones con pausa de 1 segundo en la contracción máxima.',
       commonMistakes:
           'Hacer repeticiones cortas y aceleradas.',
-      externalMediaUrl: 'assets/gifs/seated_calf_raise.gif',
+      externalMediaUrl: 'assets/webp/seated_calf_raise.webp',
     ),
     Exercise(
       name: 'Curl de Muñeca con Barra o Mancuernas (Antebrazos)',
@@ -1159,7 +1159,7 @@ class ExerciseCatalogSeed {
           '3. Regresa en orden inverso: brazos, torso y finalmente flexión de rodillas manteniendo un ritmo fluido.',
       commonMistakes:
           'Tirar con los brazos antes de extender las piernas o encorvar la zona lumbar al llegar adelante.',
-      externalMediaUrl: 'assets/gifs/rowing_machine.gif',
+      externalMediaUrl: 'assets/webp/rowing_machine.webp',
     ),
     Exercise(
       name: 'SkiErg (Máquina de Esquí Nórdico)',
@@ -1174,7 +1174,7 @@ class ExerciseCatalogSeed {
           '3. Vuelve a extenderte hacia arriba con control preparando la siguiente tracción potente.',
       commonMistakes:
           'Hacer fuerza únicamente con los brazos sin involucrar el core ni el peso corporal.',
-      externalMediaUrl: 'assets/gifs/skierg.gif',
+      externalMediaUrl: 'assets/webp/skierg.webp',
     ),
     Exercise(
       name: 'Bici Fija / Assault Bike (Bicicleta Cardio)',
@@ -1188,7 +1188,7 @@ class ExerciseCatalogSeed {
           '2. Mantén el pecho erguido, cadencia constante (Zona 2-3 para aeróbico o máxima potencia para intervalos) y coordina brazos y piernas si usas Assault Bike.',
       commonMistakes:
           'Asiento demasiado bajo que sobrecarga las rodillas o balancear excesivamente los hombros.',
-      externalMediaUrl: 'assets/gifs/assault_bike.gif',
+      externalMediaUrl: 'assets/webp/assault_bike.webp',
     ),
     Exercise(
       name: 'Paseos de Granjero con Pesas Rusas (Farmer\'s Carry)',
@@ -1203,7 +1203,7 @@ class ExerciseCatalogSeed {
           '3. Evita inclinarte hacia los lados durante todo el trayecto.',
       commonMistakes:
           'Dejar caer los hombros hacia adelante o caminar balanceando el torso lateralmente.',
-      externalMediaUrl: 'assets/gifs/farmers_carry.gif',
+      externalMediaUrl: 'assets/webp/farmers_carry.webp',
     ),
     Exercise(
       name: 'Escaladores (Mountain Climbers)',
@@ -1218,7 +1218,7 @@ class ExerciseCatalogSeed {
           '3. Mantén la cadera estable y el abdomen contraído sin rebotar hacia el techo.',
       commonMistakes:
           'Levantar los glúteos formando una carpa o no estirar por completo la pierna trasera.',
-      externalMediaUrl: 'assets/gifs/mountain_climbers.gif',
+      externalMediaUrl: 'assets/webp/mountain_climbers.webp',
     ),
     Exercise(
       name: 'Burpee Broad Jumps (Burpee con Salto Largo)',
@@ -1233,7 +1233,7 @@ class ExerciseCatalogSeed {
           '3. Impúlsate con brazos y piernas en un salto largo hacia el frente aterrizando suavemente con rodillas flexionadas.',
       commonMistakes:
           'Aterrizar con las rodillas rígidas o arquear la zona lumbar al levantarse del suelo.',
-      externalMediaUrl: 'assets/gifs/burpee_broad_jump.gif',
+      externalMediaUrl: 'assets/webp/burpee_broad_jump.webp',
     ),
     Exercise(
       name: 'Wall Balls (Lanzamiento de Balón Medicinal a Pared)',
@@ -1248,7 +1248,7 @@ class ExerciseCatalogSeed {
           '3. Sube de forma explosiva y lanza la pelota al objetivo en la pared; recíbela amortiguando directo hacia la siguiente sentadilla.',
       commonMistakes:
           'Separarse demasiado de la pared o atrapar la pelota con la espalda encorvada.',
-      externalMediaUrl: 'assets/gifs/wall_ball.gif',
+      externalMediaUrl: 'assets/webp/wall_ball.webp',
     ),
     Exercise(
       name: 'Devil Press con Mancuernas',
@@ -1263,7 +1263,7 @@ class ExerciseCatalogSeed {
           '3. Desde el piso, impulsa las mancuernas con un golpe de cadera explosivo hasta bloquearlas arriba de la cabeza y luego regrésalas controladas hasta el piso.',
       commonMistakes:
           'Redondear la espalda baja al despegar las mancuernas del suelo.',
-      externalMediaUrl: 'assets/gifs/devil_press.gif',
+      externalMediaUrl: 'assets/webp/devil_press.webp',
     ),
     Exercise(
       name: 'Mercenarios / Renegade Row con Mancuernas',
@@ -1278,7 +1278,7 @@ class ExerciseCatalogSeed {
           '3. Alterna el remo con el brazo contrario manteniendo abdomen y glúteos totalmente tensos.',
       commonMistakes:
           'Girar la cadera de lado a lado al remar o dejar hundir la zona lumbar.',
-      externalMediaUrl: 'assets/gifs/mercenarios.gif',
+      externalMediaUrl: 'assets/webp/mercenarios.webp',
     ),
     Exercise(
       name: 'Plancha con Toque de Hombros (Shoulder Taps)',
@@ -1293,7 +1293,7 @@ class ExerciseCatalogSeed {
           '3. Alterna ambos lados manteniendo la columna neutra y el abdomen firme.',
       commonMistakes:
           'Balancear la pelvis de un lado a otro en cada toque.',
-      externalMediaUrl: 'assets/gifs/shoulder_taps.gif',
+      externalMediaUrl: 'assets/webp/shoulder_taps.webp',
     ),
     Exercise(
       name: 'Empuje de Trineo Pesado (Sled Push)',
@@ -1308,7 +1308,7 @@ class ExerciseCatalogSeed {
           '3. Mantén la mirada hacia abajo y adelante sin encorvar la columna.',
       commonMistakes:
           'Doblar y estirar los brazos perdiendo transferencia de fuerza desde las piernas.',
-      externalMediaUrl: 'assets/gifs/sled_push.gif',
+      externalMediaUrl: 'assets/webp/sled_push.webp',
     ),
     Exercise(
       name: 'Tirón de Trineo hacia Atrás (Sled Pull)',
@@ -1323,7 +1323,7 @@ class ExerciseCatalogSeed {
           '3. Siente la tracción constante en cuádriceps, espalda y agarre durante toda la distancia.',
       commonMistakes:
           'Pararse completamente recto perdiendo palanca o tirar dando sacudones con la zona lumbar.',
-      externalMediaUrl: 'assets/gifs/sled_pull.gif',
+      externalMediaUrl: 'assets/webp/sled_pull.webp',
     ),
     Exercise(
       name: 'Estocadas Caminadas con Corebag / Saco en Espalda',
@@ -1338,7 +1338,7 @@ class ExerciseCatalogSeed {
           '3. Empuja con toda la planta del pie delantero para avanzar manteniendo el torso erguido y el ritmo constante.',
       commonMistakes:
           'Inclinarse excesivamente hacia adelante o golpear la rodilla contra el suelo.',
-      externalMediaUrl: 'assets/gifs/corebag_lunges.gif',
+      externalMediaUrl: 'assets/webp/corebag_lunges.webp',
     ),
     Exercise(
       name: 'Subidas al Cajón (Box Step-Ups / Box Jumps)',
@@ -1353,7 +1353,7 @@ class ExerciseCatalogSeed {
           '3. Desciende controlado y alterna la pierna (o realiza salto explosivo aterrizando suave si haces Box Jumps).',
       commonMistakes:
           'Dejar el talón colgando fuera del cajón o colapsar la rodilla hacia adentro.',
-      externalMediaUrl: 'assets/gifs/box_step_ups.gif',
+      externalMediaUrl: 'assets/webp/box_step_ups.webp',
     ),
     Exercise(
       name: 'Clean con Barra (Cargada de Potencia / Power Clean)',
@@ -1368,7 +1368,7 @@ class ExerciseCatalogSeed {
           '3. Métete rápido bajo la barra recibiéndola en posición de front rack (codos altos al frente) amortiguando con un cuarto de sentadilla.',
       commonMistakes:
           'Tirar de la barra con los bíceps antes de extender la cadera o recibir la barra con los codos apuntando abajo.',
-      externalMediaUrl: 'assets/gifs/power_clean.gif',
+      externalMediaUrl: 'assets/webp/power_clean.webp',
     ),
     Exercise(
       name: 'Snatch con Mancuerna (Arranque Unilateral / DB Snatch)',
@@ -1383,7 +1383,7 @@ class ExerciseCatalogSeed {
           '3. En un solo movimiento continuo, empújala y bloquéala firme sobre tu cabeza con el brazo extendido; baja con control y alterna.',
       commonMistakes:
           'Alejar la mancuerna del cuerpo en arco como un swing en lugar de subirla en línea vertical pegada al torso.',
-      externalMediaUrl: 'assets/gifs/db_snatch.gif',
+      externalMediaUrl: 'assets/webp/db_snatch.webp',
     ),
     Exercise(
       name: 'Sumo Deadlift High Pull (Peso Muerto Sumo + Remo al Mentón)',
@@ -1398,7 +1398,7 @@ class ExerciseCatalogSeed {
           '3. Aprovecha la extensión de cadera para continuar tirando del peso hacia la línea de las clavículas con los codos altos y abiertos.',
       commonMistakes:
           'Flexionar los brazos demasiado pronto antes de extender la cadera o redondear la espalda baja.',
-      externalMediaUrl: 'assets/gifs/sumo_high_pull.gif',
+      externalMediaUrl: 'assets/webp/sumo_high_pull.webp',
     ),
     Exercise(
       name: 'Battle Ropes (Cuerdas de Batalla)',
@@ -1413,7 +1413,7 @@ class ExerciseCatalogSeed {
           '3. Mantén la cadera estable y la respiración rítmica sin encorvar la espalda.',
       commonMistakes:
           'Pararse con las rodillas rígidas o mover solo las muñecas haciendo ondas muy cortas.',
-      externalMediaUrl: 'assets/gifs/battle_ropes.gif',
+      externalMediaUrl: 'assets/webp/battle_ropes.webp',
     ),
     Exercise(
       name: 'Sprint / Carrera de Alta Intensidad (HIIT)',
@@ -1428,7 +1428,7 @@ class ExerciseCatalogSeed {
           '3. Respeta al máximo el intervalo de trabajo y descanso pasivo para sostener alta calidad en cada ronda.',
       commonMistakes:
           'Salir al 100% sin entrar en calor o tensar los hombros y el cuello al correr.',
-      externalMediaUrl: 'assets/gifs/sprint_hiit.gif',
+      externalMediaUrl: 'assets/webp/sprint_hiit.webp',
     ),
 
     // =========================================================================
@@ -1489,6 +1489,7 @@ class ExerciseCatalogSeed {
           '3. Recupera la estabilidad completa antes de bajar la barra de manera controlada.',
       commonMistakes:
           'Apurar el envión antes de estabilizar la cargada o redondear la columna en el primer tirón desde el piso.',
+      externalMediaUrl: 'assets/webp/clean_and_jerk.webp',
     ),
     Exercise(
       name: 'Snatch con Barra (Arranque / Power Snatch)',
@@ -1651,7 +1652,7 @@ class ExerciseCatalogSeed {
           '3. Extiende explosivamente la cadera llevando la bolsa sobre un hombro (o pásala por encima alternando lados en cada repetición).',
       commonMistakes:
           'Intentar levantar la bolsa solo con la zona lumbar sin acercarla al centro de gravedad.',
-      externalMediaUrl: 'assets/gifs/sandbag_clean.gif',
+      externalMediaUrl: 'assets/webp/sandbag_clean.webp',
     ),
     Exercise(
       name: 'Sandbag Bear Hug Squat / Carry (Sentadilla / Caminata Abrazando Saco)',
@@ -1666,7 +1667,7 @@ class ExerciseCatalogSeed {
           '3. Evita que el peso de la bolsa cierre tu pecho hacia adelante.',
       commonMistakes:
           'Dejar resbalar la bolsa hacia las caderas o redondear la columna torácica.',
-      externalMediaUrl: 'assets/gifs/sandbag_bear_hug.gif',
+      externalMediaUrl: 'assets/webp/sandbag_bear_hug.webp',
     ),
     Exercise(
       name: 'Med Ball Slams (Lanzamiento de Balón al Suelo)',
@@ -1681,7 +1682,7 @@ class ExerciseCatalogSeed {
           '3. Recoge el balón con la espalda neutra y encadena inmediatamente el siguiente lanzamiento.',
       commonMistakes:
           'Encorvar la espalda baja al recoger el balón o lanzar solo con los brazos sin usar el core.',
-      externalMediaUrl: 'assets/gifs/med_ball_slams.gif',
+      externalMediaUrl: 'assets/webp/med_ball_slams.webp',
     ),
     Exercise(
       name: 'Med Ball Rotational Throws (Lanzamientos Rotacionales contra Pared)',
@@ -1696,7 +1697,7 @@ class ExerciseCatalogSeed {
           '3. Atrapa el rebote amortiguando con el core y trabaja ambos perfiles por igual.',
       commonMistakes:
           'Rotar solo con los brazos manteniendo el pie trasero clavado al suelo (bloquea la cadera y sobrecarga la rodilla).',
-      externalMediaUrl: 'assets/gifs/med_ball_rotational_throw.gif',
+      externalMediaUrl: 'assets/webp/med_ball_rotational_throw.webp',
     ),
     Exercise(
       name: 'Med Ball Chest Pass (Empuje Explosivo Horizontal contra Pared)',
@@ -1711,7 +1712,7 @@ class ExerciseCatalogSeed {
           '3. Recibe el rebote absorbiendo el impacto hacia el pecho y repite con ritmo explosivo.',
       commonMistakes:
           'Dejar caer los codos demasiado abajo o perder la estabilidad del tronco al recibir el balón.',
-      externalMediaUrl: 'assets/gifs/med_ball_chest_pass.gif',
+      externalMediaUrl: 'assets/webp/med_ball_chest_pass.webp',
     ),
     Exercise(
       name: 'Volteo de Neumático (Tire Flip) y Golpes con Maza (Sledgehammer)',
@@ -1725,7 +1726,7 @@ class ExerciseCatalogSeed {
           '2. Para Sledgehammer: adopta postura atlética, eleva la maza sobre un hombro y golpea el neumático con rotación explosiva de core deslizando la mano superior hacia la inferior.',
       commonMistakes:
           'Intentar levantar el neumático tirando con los bíceps (riesgo de lesión) en vez de empujarlo con piernas y cadera.',
-      externalMediaUrl: 'assets/gifs/tire_flip.gif',
+      externalMediaUrl: 'assets/webp/tire_flip.webp',
     ),
     Exercise(
       name: 'Macebell 360 / Clubbell Mills',
@@ -1740,7 +1741,7 @@ class ExerciseCatalogSeed {
           '3. Tira del mango hacia adelante trayendo la cabeza del macebell por el hombro opuesto hasta detenerlo firme al frente.',
       commonMistakes:
           'Arquear la zona lumbar cuando el peso pasa atrás o abrir demasiado los codos perdiendo control del péndulo.',
-      externalMediaUrl: 'assets/gifs/macebell_360.gif',
+      externalMediaUrl: 'assets/webp/macebell_360.webp',
     ),
 
     // =========================================================================
@@ -1759,7 +1760,7 @@ class ExerciseCatalogSeed {
           '3. Mantén la pelvis nivelada sin inclinarte hacia los lados y repite con el otro brazo.',
       commonMistakes:
           'Hiperextender la zona lumbar para compensar falta de movilidad de hombro o encoger el trapecio hacia la oreja.',
-      externalMediaUrl: 'assets/gifs/overhead_carry.gif',
+      externalMediaUrl: 'assets/webp/overhead_carry.webp',
     ),
     Exercise(
       name: 'Front Rack Carry (Transporte con Kettlebells al Pecho)',
@@ -1774,7 +1775,7 @@ class ExerciseCatalogSeed {
           '3. Camina con pasos cortos y controlados respirando de manera diafragmática bajo carga.',
       commonMistakes:
           'Dejar caer los codos o inclinarse hacia atrás hiperextendiendo la espalda baja.',
-      externalMediaUrl: 'assets/gifs/front_rack_carry.gif',
+      externalMediaUrl: 'assets/webp/front_rack_carry.webp',
     ),
     Exercise(
       name: 'Zercher Carry (Transporte con Barra en Pliegue de Codos)',
@@ -1789,7 +1790,7 @@ class ExerciseCatalogSeed {
           '3. Camina con pasos firmes y constantes evitando balanceos laterales.',
       commonMistakes:
           'Inclinar la espalda hacia atrás para sostener la barra o relajar la espalda alta.',
-      externalMediaUrl: 'assets/gifs/zercher_carry.gif',
+      externalMediaUrl: 'assets/webp/zercher_carry.webp',
     ),
     Exercise(
       name: 'Bear Crawl (Caminata del Oso)',
@@ -1892,6 +1893,7 @@ class ExerciseCatalogSeed {
           '3. Baja por el lado opuesto del cajón (dando un paso o saltando suave), gira y encadena el siguiente burpee.',
       commonMistakes:
           'No apoyar completamente ambos pies arriba del cajón o bajar saltando bruscamente fatigando los tendones de Aquiles.',
+      externalMediaUrl: 'assets/webp/burpee_box_jump_over.webp',
     ),
     Exercise(
       name: 'Saltos a la Soga (Single Unders y Double Unders)',
